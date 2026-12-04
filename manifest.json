@@ -1,0 +1,15 @@
+{
+  "name": "Al-Muttaqin Heartopia 3D \u2014 Seri Game #4",
+  "short_name": "Al-Muttaqin Heartopia",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "background_color": "#146346",
+  "theme_color": "#146346",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
