@@ -358,7 +358,80 @@
     .chip, .hud-btn { font-size: 11px; padding: 5px 8px; }
     .form-row { grid-template-columns: 1fr; }
   }
-</style>
+
+    /* === V3 DEEP OVERHAUL: TACTILE STORYBOOK-COZY HUD, MINIMAP, QUESTS & SPRINT === */
+    #top-hud .pill, #dock button, #emote-bar button {
+      background: linear-gradient(180deg, #FFFDF7 0%, #F4ECDC 100%) !important;
+      color: #1A2E25 !important;
+      border: 2px solid #D9CBB0 !important;
+      border-bottom: 4px solid #B5A17E !important;
+      box-shadow: 0 6px 16px rgba(20, 38, 30, 0.16) !important;
+      transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s !important;
+    }
+    #dock button:active, #emote-bar button:active, #top-hud .pill:active {
+      transform: translateY(2px) scale(0.96) !important;
+      border-bottom-width: 2px !important;
+    }
+    #dock button.active, #dock button.glow {
+      background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%) !important;
+      border-color: #D97706 !important;
+      border-bottom-color: #92400E !important;
+      color: #1F1605 !important;
+    }
+    #v3-minimap-wrap {
+      position: fixed; top: 64px; right: 12px; z-index: 40;
+      width: 118px; height: 118px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(20,42,33,0.88), rgba(11,24,19,0.95));
+      border: 3px solid #F6C84C; box-shadow: 0 10px 26px rgba(0,0,0,0.34);
+      overflow: hidden; pointer-events: none; display: none;
+    }
+    #v3-minimap { width: 100%; height: 100%; display: block; }
+    #v3-minimap-lbl {
+      position: absolute; bottom: 5px; left: 0; right: 0; text-align: center;
+      font-size: 9px; font-weight: 900; letter-spacing: .12em; color: #FDE68A;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    #v3-quest-card {
+      position: fixed; top: 66px; left: 12px; z-index: 40; width: 224px;
+      background: rgba(255, 252, 244, 0.94); border: 2px solid #D9CBB0;
+      border-bottom: 4px solid #B5A17E; border-radius: 16px; padding: 9px 11px;
+      box-shadow: 0 10px 26px rgba(15,35,26,0.18); backdrop-filter: blur(8px);
+      display: none; color: #1A2E25; font-size: 11.5px;
+    }
+    #v3-quest-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 900; font-size: 11px; letter-spacing: .06em; color: #146346;
+      text-transform: uppercase; margin-bottom: 6px; cursor: pointer;
+    }
+    .v3-q-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 6px; border-radius: 9px; margin-bottom: 3px;
+      background: rgba(20,99,70,0.06); font-weight: 700; transition: all .2s;
+    }
+    .v3-q-item.done { background: rgba(16,185,129,0.18); color: #065F46; text-decoration: line-through; opacity: .8; }
+    #v3-combo-badge {
+      position: fixed; top: 192px; right: 16px; z-index: 45;
+      background: linear-gradient(135deg, #F59E0B, #EA580C); color: #FFF;
+      font-weight: 900; font-size: 13px; padding: 6px 12px; border-radius: 999px;
+      border: 2px solid #FEF08A; box-shadow: 0 8px 20px rgba(234,88,12,0.45);
+      display: none; animation: v3Pop .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes v3Pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    #v3-sprint-btn {
+      position: fixed; bottom: 132px; right: 20px; z-index: 42;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(180deg, #FEF08A, #F59E0B); color: #1F1605;
+      border: 3px solid #FFFDF7; border-bottom: 5px solid #B45309;
+      font-weight: 900; font-size: 11px; cursor: pointer; display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28); align-items: center; justify-content: center; flex-direction: column;
+    }
+    #v3-sprint-btn.on { background: linear-gradient(180deg, #34D399, #059669); color: #FFF; border-bottom-color: #065F46; }
+    @media(max-width:640px){
+      #v3-minimap-wrap { width: 92px; height: 92px; top: 58px; right: 8px; }
+      #v3-quest-card { width: 184px; top: 58px; left: 8px; font-size: 10.5px; padding: 7px 8px; }
+      #v3-sprint-btn { bottom: 122px; right: 12px; width: 50px; height: 50px; }
+    }
+    </style>
 
   <!-- SEO & Structured Data (Auto-Optimized) -->
   <meta name="robots" content="index, follow">
@@ -388,131 +461,6 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:title" content="Al-Muttaqin Heartopia 3D (V4) — Dunia 3D Kampung Al-Muttaqin" />
   <meta name="twitter:description" content="Dunia 3D interaktif Kampung Al-Muttaqin — bangun rumah, ganti baju, memancing & misi akhlak." />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <style id="v3-core-art-direction">
-
-/* === V3 CORE OVERHAUL: COZY WOODCRAFT DIORAMA (HEARTOPIA 3D) === */
-:root {
-  --em: #1B6B46 !important;
-  --em-dark: #10452C !important;
-  --em-soft: #E5F5EC !important;
-  --gold: #F5B82E !important;
-  --gold-dark: #B97D08 !important;
-  --cream: #FFF8E7 !important;
-  --panel: rgba(255, 248, 231, 0.96) !important;
-  --dark-glass: rgba(54, 34, 20, 0.90) !important;
-  --ink: #362214 !important;
-  --muted: #725541 !important;
-  --wood-border: #4A2E1B;
-  --wood-shadow: #3A2213;
-  --cedar: #D98A4E;
-}
-body {
-  font-family: 'Nunito', system-ui, sans-serif !important;
-  color: var(--ink) !important;
-}
-h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #toast {
-  font-family: 'Fredoka', 'Nunito', sans-serif !important;
-  letter-spacing: 0.01em;
-}
-.chip, .hud-btn, .tp-btn, .dock-btn {
-  background: linear-gradient(180deg, #FFFDF5 0%, #F7EAD0 100%) !important;
-  color: #362214 !important;
-  border: 2.5px solid var(--wood-border) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 4px 0 var(--wood-shadow), 0 8px 18px rgba(54, 34, 20, 0.22) !important;
-  font-weight: 600 !important;
-  transition: transform 0.12s cubic-bezier(.2,.8,.2,1), box-shadow 0.12s ease !important;
-}
-.hud-btn:hover, .tp-btn:hover, .dock-btn:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 0 var(--wood-shadow), 0 12px 22px rgba(54, 34, 20, 0.28) !important;
-}
-.hud-btn:active, .tp-btn:active, .dock-btn:active {
-  transform: translateY(3px) !important;
-  box-shadow: 0 1px 0 var(--wood-shadow) !important;
-}
-.chip-coin {
-  background: linear-gradient(180deg, #FFE89E 0%, #F5B82E 100%) !important;
-  color: #3B2305 !important;
-}
-.chip-online {
-  background: linear-gradient(180deg, #277952 0%, #165236 100%) !important;
-  color: #FFF8E7 !important;
-}
-.dock-btn.active, .dock-btn.glow, .hud-btn.active {
-  background: linear-gradient(180deg, #FFD166 0%, #E89E1C 100%) !important;
-  color: #362214 !important;
-  border-color: #4A2E1B !important;
-}
-#toast {
-  background: linear-gradient(180deg, #4A2E1B 0%, #2F1B0E 100%) !important;
-  color: #FFF8E7 !important;
-  border: 2.5px solid #F5B82E !important;
-  border-radius: 999px !important;
-  box-shadow: 0 6px 0 rgba(30,16,8,0.6), 0 14px 28px rgba(0,0,0,0.35) !important;
-  padding: 10px 22px !important;
-}
-#build-bar, #fish-ui, .modal-box, .modal-card, #chat-wrap {
-  background: linear-gradient(180deg, #FFFBF0 0%, #F5E8CE 100%) !important;
-  border: 3px solid var(--wood-border) !important;
-  border-radius: 22px !important;
-  box-shadow: 0 6px 0 var(--wood-shadow), 0 18px 36px rgba(34, 19, 9, 0.35) !important;
-  color: var(--ink) !important;
-}
-#chat-wrap {
-  background: rgba(255, 249, 235, 0.92) !important;
-  backdrop-filter: blur(8px);
-}
-#chat-log .chat-line {
-  background: rgba(74, 46, 27, 0.08) !important;
-  color: #362214 !important;
-  border-radius: 10px !important;
-}
-#chat-log .chat-line.sys {
-  background: rgba(27, 107, 70, 0.14) !important;
-  color: #10452C !important;
-}
-#chat-input {
-  background: #FFFDF8 !important;
-  border: 2px solid #8A6245 !important;
-  color: #362214 !important;
-  border-radius: 12px !important;
-}
-#chat-send, .bact, .btab.active {
-  background: linear-gradient(180deg, #278056 0%, #155739 100%) !important;
-  color: #FFFDF5 !important;
-  border: 2px solid #0E3C27 !important;
-  box-shadow: 0 3px 0 #0E3C27 !important;
-}
-.b-item {
-  background: #FFFDF7 !important;
-  border: 2px solid #C9AE8B !important;
-  border-radius: 14px !important;
-}
-.b-item.selected {
-  border-color: #1B6B46 !important;
-  background: #E5F5EC !important;
-  box-shadow: 0 3px 0 #10452C !important;
-}
-.p-name {
-  font-family: 'Fredoka', sans-serif !important;
-  background: rgba(54, 34, 20, 0.88) !important;
-  border: 1.5px solid #F5B82E !important;
-  color: #FFF8E7 !important;
-}
-.p-chat-bubble {
-  font-family: 'Nunito', sans-serif !important;
-  background: #FFFDF5 !important;
-  border: 2px solid #4A2E1B !important;
-  color: #362214 !important;
-  box-shadow: 0 3px 0 #4A2E1B !important;
-}
-
-  </style>
 </head>
 <body>
 <canvas id="game-canvas"></canvas>
@@ -614,6 +562,20 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
 <div id="mobile-ui">
   <div id="joy-base"><div id="joy-knob"></div></div>
   <button id="m-jump-btn">LOMPAT</button>
+  <!-- V3 DEEP OVERHAUL HUD ELEMENTS -->
+  <div id="v3-minimap-wrap">
+    <canvas id="v3-minimap" width="140" height="140"></canvas>
+    <div id="v3-minimap-lbl">KOMPAS</div>
+  </div>
+  <div id="v3-quest-card">
+    <div id="v3-quest-head" onclick="const b=document.getElementById('v3-quest-body');b.style.display=b.style.display==='none'?'block':'none'">
+      <span>✨ Misi Harian</span><span id="v3-q-prog">0/4</span>
+    </div>
+    <div id="v3-quest-body"></div>
+  </div>
+  <div id="v3-combo-badge">🔥 COMBO x2</div>
+  <button id="v3-sprint-btn" type="button" title="Lari Cepat (Shift)"><span>⚡</span><span>LARI</span></button>
+
 </div>
 
 <!-- MODAL: WARDROBE -->
@@ -840,6 +802,10 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if ('toneMapping' in renderer && THREE.ACESFilmicToneMapping) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+  }
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#9BE0F8');
@@ -852,7 +818,11 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
   const sunLight = new THREE.DirectionalLight('#FFF6DC', 1.05);
   sunLight.position.set(28, 46, 22);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.bias = -0.0004;
+  const rimLight = new THREE.DirectionalLight('#BAE6FD', 0.36);
+  rimLight.position.set(-28, 18, -24);
+  scene.add(rimLight);
   sunLight.shadow.camera.near = 5;
   sunLight.shadow.camera.far = 110;
   const sc = 36;
@@ -987,7 +957,44 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
     });
     const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.35, 2.2), emMat);
     porchRoof.position.set(0, 4.25, 3.8);
-    g.add(floor, body, roof, dome, door, porchRoof);
+    // V3 Upgraded Nusantara-Islamic Musholla Craft: Tiered Roof, Crescent Finial, Minaret, Steps & Hedges
+    const goldStd = new THREE.MeshStandardMaterial({ color: '#F6C84C', metalness: 0.65, roughness: 0.28 });
+    const emStd = new THREE.MeshStandardMaterial({ color: '#146346', roughness: 0.55 });
+    const creamStd = new THREE.MeshStandardMaterial({ color: '#FAF3E0', roughness: 0.75 });
+    dome.material = goldStd;
+    roof.material = emStd;
+    // Upper tier roof cap
+    const roofTier = new THREE.Mesh(new THREE.ConeGeometry(4.2, 1.5, 4), emStd);
+    roofTier.rotation.y = Math.PI / 4; roofTier.position.set(0, 7.2, -0.5); roofTier.castShadow = true;
+    // Crescent Finial (Bulan Sabit) on top of dome
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 1.2, 8), goldStd);
+    spire.position.set(0, 8.8, -0.5);
+    const crescent = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 8, 16, Math.PI * 1.35), goldStd);
+    crescent.position.set(0, 9.5, -0.5); crescent.rotation.z = 0.6;
+    // Side Minaret (Menara)
+    const minBase = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.92, 8.8, 12), creamStd);
+    minBase.position.set(6.4, 4.4, -2.5); minBase.castShadow = true; minBase.receiveShadow = true;
+    const minBalc = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.9, 0.45, 12), emStd);
+    minBalc.position.set(6.4, 8.8, -2.5);
+    const minDome = new THREE.Mesh(new THREE.SphereGeometry(0.76, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), goldStd);
+    minDome.position.set(6.4, 9.0, -2.5);
+    const minSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.9, 8), goldStd);
+    minSpire.position.set(6.4, 9.95, -2.5);
+    const minGlow = new THREE.PointLight('#FFE599', 0.4, 14);
+    minGlow.position.set(6.4, 9.1, -2.5);
+    nightLights.push(minGlow);
+    // Entrance stone stairs & arch frame
+    const step1 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.22, 1.2), new THREE.MeshLambertMaterial({ color: '#D6C9AE' }));
+    step1.position.set(0, 0.11, 5.4);
+    const archFrame = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.14, 8, 16, Math.PI), goldStd);
+    archFrame.position.set(0, 3.2, 3.38);
+    // Manicured hedges flanking steps
+    [-3.6, 3.6].forEach(hx => {
+      const hedge = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.72, 0.75), new THREE.MeshLambertMaterial({ color: '#2D7A4D' }));
+      hedge.position.set(hx, 0.36, 5.2); hedge.castShadow = true;
+      g.add(hedge);
+    });
+    g.add(floor, body, roof, roofTier, dome, spire, crescent, minBase, minBalc, minDome, minSpire, minGlow, step1, archFrame, door, porchRoof);
     g.position.set(0, 0, -21);
     worldStatic.add(g);
     colliders.push({ minX: -5.6, maxX: 5.6, minZ: -25.4, maxZ: -17.4, topY: 4.5 });
@@ -1012,9 +1019,14 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
     trunk.position.y = 1.2 * scale; trunk.castShadow = true;
     const crown = new THREE.Group();
     const lMat = new THREE.MeshLambertMaterial({ color: scale > 1 ? '#2E8B57' : '#3FA35D' });
-    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 * scale, 1), lMat); c1.position.y = 3.0 * scale; c1.castShadow = true;
-    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 * scale, 1), new THREE.MeshLambertMaterial({ color: '#52B76A' })); c2.position.set(0.6 * scale, 3.6 * scale, 0.3 * scale);
-    crown.add(c1, c2);
+    const isBlossom = Math.abs(Math.round(x + z)) % 4 === 0;
+    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.48 * scale, 1), isBlossom ? new THREE.MeshStandardMaterial({ color: '#F9A8D4', roughness: 0.75 }) : lMat);
+    c1.position.y = 3.0 * scale; c1.castShadow = true;
+    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.08 * scale, 1), new THREE.MeshStandardMaterial({ color: isBlossom ? '#FBCFE8' : '#52B76A', roughness: 0.72 }));
+    c2.position.set(0.62 * scale, 3.65 * scale, 0.32 * scale); c2.castShadow = true;
+    const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.92 * scale, 1), new THREE.MeshStandardMaterial({ color: isBlossom ? '#F472B6' : '#247A4B', roughness: 0.78 }));
+    c3.position.set(-0.65 * scale, 2.85 * scale, -0.35 * scale);
+    crown.add(c1, c2, c3);
     g.add(trunk, crown);
     g.position.set(x, 0, z);
     worldStatic.add(g);
@@ -1393,8 +1405,22 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
     rodGroup.add(pole);
     rodGroup.visible = false;
 
-    g.add(legL, legR, torso, armL, armR, head, eyeL, eyeR, blL, blR, headGear, backGear, rodGroup);
-    g.userData = { legL, legR, armL, armR, rodGroup };
+    // V3 Upgraded Stylized Avatar Details: Shoes, Hands, Eye Highlights & Ground Contact Shadow
+    const mShoe = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.65 });
+    const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.28), mShoe); shoeL.position.set(-0.14, 0.06, -0.04);
+    const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.28), mShoe); shoeR.position.set( 0.14, 0.06, -0.04);
+    const handL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), mSkin); handL.position.set(0, -0.28, 0); armL.add(handL);
+    const handR = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), mSkin); handR.position.set(0, -0.28, 0); armR.add(handR);
+    const mSpark = new THREE.MeshBasicMaterial({ color: '#FFFFFF' });
+    const spL = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), mSpark); spL.position.set(-0.075, 1.475, -0.275);
+    const spR = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), mSpark); spR.position.set( 0.105, 1.475, -0.275);
+    const contactShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.42, 16),
+      new THREE.MeshBasicMaterial({ color: '#0F241B', transparent: true, opacity: 0.26, depthWrite: false })
+    );
+    contactShadow.rotation.x = -Math.PI / 2; contactShadow.position.y = 0.025;
+    g.add(contactShadow, legL, legR, shoeL, shoeR, torso, armL, armR, head, eyeL, eyeR, spL, spR, blL, blR, headGear, backGear, rodGroup);
+    g.userData = { legL, legR, armL, armR, rodGroup, eyeL, eyeR, head };
     return g;
   }
 
@@ -2212,6 +2238,188 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
 
   // ==================== MAIN 60 FPS GAME LOOP ====================
   let prevTime = performance.now();
+
+  // ==================== V3 LIVING WORLD & DEEP GAMEPLAY ENGINE ====================
+  // 1. Living Nature: River Lily Pads, Fountain Droplets, Butterflies & Night Fireflies
+  const v3LilyPads = [];
+  for (let i = 0; i < 12; i++) {
+    const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.45 + (i % 3) * 0.14, 0.45, 0.04, 12), new THREE.MeshStandardMaterial({ color: '#22C55E', roughness: 0.6 }));
+    lp.position.set(16.2 + (i % 4) * 1.4, 0.09, -36 + i * 6.8);
+    worldStatic.add(lp); v3LilyPads.push({ mesh: lp, phase: i * 1.1 });
+  }
+  const v3FountainDrops = [];
+  for (let i = 0; i < 14; i++) {
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: '#BAE6FD' }));
+    scene.add(drop);
+    v3FountainDrops.push({ mesh: drop, angle: (i / 14) * Math.PI * 2, phase: (i / 14) });
+  }
+  const v3Fireflies = [];
+  for (let i = 0; i < 28; i++) {
+    const ff = new THREE.Mesh(new THREE.SphereGeometry(0.075, 6, 6), new THREE.MeshBasicMaterial({ color: '#FEF08A', transparent: true, opacity: 0.85 }));
+    const fx = (Math.random() - 0.5) * 56, fz = (Math.random() - 0.5) * 56;
+    ff.position.set(fx, 1.2 + Math.random() * 2.5, fz);
+    scene.add(ff);
+    v3Fireflies.push({ mesh: ff, bx: fx, bz: fz, by: ff.position.y, spd: 0.6 + Math.random() * 0.9, ph: Math.random() * 6.28 });
+  }
+  const v3Butterflies = [];
+  const bfCols = ['#F472B6', '#FBBF24', '#60A5FA', '#A78BFA'];
+  for (let i = 0; i < 10; i++) {
+    const bg = new THREE.Group();
+    const bm = new THREE.MeshBasicMaterial({ color: bfCols[i % bfCols.length], side: THREE.DoubleSide });
+    const wL = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.16), bm); wL.position.x = -0.11;
+    const wR = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.16), bm); wR.position.x =  0.11;
+    bg.add(wL, wR);
+    bg.position.set((Math.random() - 0.5) * 32, 1.4 + Math.random() * 1.8, (Math.random() - 0.5) * 32);
+    scene.add(bg);
+    v3Butterflies.push({ g: bg, wL, wR, bx: bg.position.x, bz: bg.position.z, ph: i * 1.3 });
+  }
+  // Dust & Burst Particles Pool
+  const v3Particles = [];
+  function spawnV3Burst(pos, color = '#FFFDF5', count = 8, speed = 3.2) {
+    for (let i = 0; i < count; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 }));
+      m.position.copy(pos);
+      const a = Math.random() * Math.PI * 2;
+      scene.add(m);
+      v3Particles.push({ m, vx: Math.cos(a) * speed * (0.4 + Math.random()), vy: 1.5 + Math.random() * speed, vz: Math.sin(a) * speed * (0.4 + Math.random()), life: 0.55 });
+    }
+  }
+
+  // 2. 10 Collectible 3D Bintang Kebaikan + Combo System
+  const STAR_SPOTS = [
+    [0, 1.2, -13], [-6, 1.2, -7], [6, 1.2, -7], [13.5, 1.4, 2], [18.5, 1.6, -12],
+    [-11, 1.2, 3], [8, 1.2, 8], [-4, 1.2, 11], [23, 1.2, -5], [0, 1.2, 7]
+  ];
+  const v3Stars = STAR_SPOTS.map(([x, y, z], idx) => {
+    const m = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.36, 0),
+      new THREE.MeshStandardMaterial({ color: '#FACC15', emissive: '#D97706', emissiveIntensity: 0.55, metalness: 0.7, roughness: 0.2 })
+    );
+    m.position.set(x, y, z);
+    scene.add(m);
+    return { mesh: m, baseY: y, active: true, respawnAt: 0, phase: idx * 0.8 };
+  });
+  let v3Combo = 0, v3ComboUntil = 0;
+  let v3Sprint = false, v3AirJumps = 0, v3Squash = 1;
+
+  // 3. Live Daily Quest Tracker (Misi Harian)
+  const v3Quests = [
+    { id: 'musholla', txt: '🕌 Kunjungi Musholla', cur: 0, max: 1, reward: 30, done: false },
+    { id: 'stars',    txt: '⭐ Kumpul 5 Bintang',  cur: 0, max: 5, reward: 45, done: false },
+    { id: 'fish',     txt: '🎣 Tangkap 1 Ikan',    cur: 0, max: 1, reward: 40, done: false },
+    { id: 'build',    txt: '🏡 Pasang 3 Blok',     cur: 0, max: 3, reward: 35, done: false }
+  ];
+  function renderV3Quests() {
+    const body = document.getElementById('v3-quest-body');
+    const prog = document.getElementById('v3-q-prog');
+    if (!body) return;
+    let dCount = 0;
+    body.innerHTML = v3Quests.map(q => {
+      if (q.done) dCount++;
+      return `<div class="v3-q-item ${q.done ? 'done' : ''}"><span>${q.txt}</span><span>${q.done ? '✓' : q.cur + '/' + q.max}</span></div>`;
+    }).join('');
+    if (prog) prog.textContent = `${dCount}/${v3Quests.length}`;
+  }
+  function progressV3Quest(id, inc = 1) {
+    const q = v3Quests.find(x => x.id === id);
+    if (!q || q.done) return;
+    q.cur = Math.min(q.max, q.cur + inc);
+    if (q.cur >= q.max) {
+      q.done = true;
+      profile.coins += q.reward;
+      saveProfile();
+      sfx.win();
+      spawnV3Burst(me.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), '#FACC15', 16, 4.5);
+      showToast(`🎉 Misi Selesai: ${q.txt}! +${q.reward} 🪙`);
+    }
+    renderV3Quests();
+  }
+  renderV3Quests();
+
+  // Hook build & fishing quest completion cleanly
+  const _origSetHouseBlock = setHouseBlock;
+  setHouseBlock = function(x, y, z, id, broadcast) {
+    _origSetHouseBlock(x, y, z, id, broadcast);
+    if (started && id && broadcast) progressV3Quest('build', 1);
+  };
+
+  // Sprint & Double Jump controls
+  const sprintBtn = document.getElementById('v3-sprint-btn');
+  if (sprintBtn) {
+    sprintBtn.addEventListener('click', () => {
+      v3Sprint = !v3Sprint;
+      sprintBtn.classList.toggle('on', v3Sprint);
+      showToast(v3Sprint ? '⚡ Mode Lari Cepat AKTIF!' : '🚶 Mode Jalan Santai');
+    });
+  }
+  window.addEventListener('keydown', e => {
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+      v3Sprint = true;
+      if (sprintBtn) sprintBtn.classList.add('on');
+    }
+    if (e.code === 'Space' && started && !me.onGround && v3AirJumps < 1 && !fishState.active && document.activeElement.tagName !== 'INPUT') {
+      v3AirJumps++;
+      me.vel.y = 8.4; v3Squash = 1.28; sfx.jump();
+      spawnV3Burst(me.pos.clone(), '#FFFFFF', 7, 2.4);
+    }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+      v3Sprint = false;
+      if (sprintBtn) sprintBtn.classList.remove('on');
+    }
+  });
+  const mJumpEl = document.getElementById('m-jump-btn');
+  if (mJumpEl) {
+    mJumpEl.addEventListener('touchstart', () => {
+      if (started && !me.onGround && v3AirJumps < 1 && !fishState.active) {
+        v3AirJumps++; me.vel.y = 8.4; v3Squash = 1.28; sfx.jump();
+        spawnV3Burst(me.pos.clone(), '#FFFFFF', 7, 2.4);
+      }
+    });
+  }
+
+  // 4. Real-Time Minimap Renderer
+  const mmCanvas = document.getElementById('v3-minimap');
+  const mmCtx = mmCanvas ? mmCanvas.getContext('2d') : null;
+  function drawV3Minimap() {
+    if (!mmCtx || !started) return;
+    const W = mmCanvas.width, H = mmCanvas.height, cx = W / 2, cy = H / 2, sc = 1.55;
+    mmCtx.clearRect(0, 0, W, H);
+    // River strip
+    mmCtx.fillStyle = 'rgba(56,189,248,0.42)';
+    mmCtx.fillRect(cx + (14 - me.pos.x) * sc, 0, 9.5 * sc, H);
+    // Landmarks
+    const pts = [
+      { x: 0, z: -21, c: '#34D399', r: 5.5 },   // Musholla
+      { x: 15, z: 2,  c: '#38BDF8', r: 4.5 },   // Dermaga
+      { x: -10, z: 3, c: '#F59E0B', r: 4.5 },   // Rumahku
+      { x: 0, z: 0,   c: '#E2E8F0', r: 3.5 }    // Air Mancur
+    ];
+    pts.forEach(p => {
+      const px = cx + (p.x - me.pos.x) * sc, py = cy + (p.z - me.pos.z) * sc;
+      mmCtx.fillStyle = p.c; mmCtx.beginPath(); mmCtx.arc(px, py, p.r, 0, Math.PI * 2); mmCtx.fill();
+    });
+    // Active stars
+    mmCtx.fillStyle = '#FACC15';
+    v3Stars.forEach(st => {
+      if (!st.active) return;
+      const px = cx + (st.mesh.position.x - me.pos.x) * sc, py = cy + (st.mesh.position.z - me.pos.z) * sc;
+      mmCtx.beginPath(); mmCtx.arc(px, py, 2.3, 0, Math.PI * 2); mmCtx.fill();
+    });
+    // Remote friends
+    mmCtx.fillStyle = '#F472B6';
+    remotePlayers.forEach(rp => {
+      const px = cx + (rp.mesh.position.x - me.pos.x) * sc, py = cy + (rp.mesh.position.z - me.pos.z) * sc;
+      mmCtx.beginPath(); mmCtx.arc(px, py, 3.8, 0, Math.PI * 2); mmCtx.fill();
+    });
+    // Player arrow
+    mmCtx.save(); mmCtx.translate(cx, cy); mmCtx.rotate(-me.yaw);
+    mmCtx.fillStyle = '#FFFFFF';
+    mmCtx.beginPath(); mmCtx.moveTo(0, -6.5); mmCtx.lineTo(4.5, 5); mmCtx.lineTo(-4.5, 5); mmCtx.closePath(); mmCtx.fill();
+    mmCtx.restore();
+  }
+
   let obbyStarHit = false;
 
   function animate() {
@@ -2221,6 +2429,82 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
     prevTime = now;
 
     waterTex.offset.y -= dt * 0.28;
+
+    // V3 Living World & Gameplay Tick
+    if (started) {
+      const mmw = document.getElementById('v3-minimap-wrap');
+      const qc = document.getElementById('v3-quest-card');
+      const sb = document.getElementById('v3-sprint-btn');
+      if (mmw && mmw.style.display !== 'block') { mmw.style.display = 'block'; qc.style.display = 'block'; sb.style.display = 'flex'; }
+    }
+    v3Squash += (1 - v3Squash) * Math.min(1, dt * 11);
+    myMesh.scale.set(2 - v3Squash, v3Squash, 2 - v3Squash);
+    // Automatic cute eye blink
+    const blinkScale = (Math.sin(now * 0.0022) > 0.985) ? 0.15 : 1;
+    if (myMesh.userData.eyeL) { myMesh.userData.eyeL.scale.y = blinkScale; myMesh.userData.eyeR.scale.y = blinkScale; }
+    // Fountain water arc droplets
+    v3FountainDrops.forEach(d => {
+      const t = (now * 0.0011 + d.phase) % 1;
+      const r = t * 1.45;
+      d.mesh.position.set(Math.cos(d.angle) * r, 1.95 + Math.sin(t * Math.PI) * 1.15 - t * 1.4, Math.sin(d.angle) * r);
+    });
+    // River lily pads bobbing
+    v3LilyPads.forEach(lp => { lp.mesh.position.y = 0.08 + Math.sin(now * 0.0025 + lp.phase) * 0.025; });
+    // Butterflies & Night Fireflies
+    v3Butterflies.forEach(b => {
+      const t = now * 0.0012 + b.ph;
+      b.g.position.set(b.bx + Math.cos(t) * 2.4, 1.4 + Math.sin(t * 2.2) * 0.45, b.bz + Math.sin(t) * 2.4);
+      b.g.rotation.y = -t;
+      const flap = Math.sin(now * 0.022 + b.ph) * 0.7;
+      b.wL.rotation.y = flap; b.wR.rotation.y = -flap;
+    });
+    v3Fireflies.forEach(f => {
+      const t = now * 0.001 * f.spd + f.ph;
+      f.mesh.position.set(f.bx + Math.sin(t) * 1.6, f.by + Math.cos(t * 1.5) * 0.5, f.bz + Math.cos(t) * 1.6);
+      f.mesh.visible = (typeof timeIdx !== 'undefined' && timeIdx >= 1);
+    });
+    // Burst particles update
+    for (let i = v3Particles.length - 1; i >= 0; i--) {
+      const p = v3Particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { scene.remove(p.m); v3Particles.splice(i, 1); continue; }
+      p.vy -= 9 * dt;
+      p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+      p.m.material.opacity = Math.max(0, p.life * 1.6);
+      p.m.scale.setScalar(Math.max(0.1, p.life * 1.8));
+    }
+    // Collectible Bintang Kebaikan + Magnetic Pickup + Combo + Musholla Quest
+    if (started) {
+      if (me.pos.z < -13.5 && Math.abs(me.pos.x) < 7) progressV3Quest('musholla', 1);
+      v3Stars.forEach(st => {
+        if (!st.active) {
+          if (now > st.respawnAt) { st.active = true; st.mesh.visible = true; }
+          return;
+        }
+        st.mesh.rotation.y += dt * 2.6;
+        st.mesh.position.y = st.baseY + Math.sin(now * 0.0035 + st.phase) * 0.24;
+        const dist = Math.hypot(me.pos.x - st.mesh.position.x, me.pos.z - st.mesh.position.z);
+        if (dist < 1.55) {
+          st.active = false; st.mesh.visible = false; st.respawnAt = now + 24000;
+          if (now < v3ComboUntil) v3Combo = Math.min(5, v3Combo + 1); else v3Combo = 1;
+          v3ComboUntil = now + 7000;
+          const gain = 10 * v3Combo;
+          profile.coins += gain; saveProfile();
+          tone(520 + v3Combo * 90, 0.14, 'triangle', 0.14, 140);
+          spawnV3Burst(st.mesh.position.clone(), '#FACC15', 12, 3.8);
+          const cb = document.getElementById('v3-combo-badge');
+          if (cb) { cb.textContent = v3Combo > 1 ? `🔥 COMBO x${v3Combo} (+${gain}🪙)` : `⭐ +${gain} 🪙`; cb.style.display = 'block'; }
+          progressV3Quest('stars', 1);
+        }
+      });
+      if (v3Combo > 0 && now > v3ComboUntil) {
+        v3Combo = 0;
+        const cb = document.getElementById('v3-combo-badge');
+        if (cb) cb.style.display = 'none';
+      }
+      drawV3Minimap();
+    }
+
     clouds.forEach(c => { c.position.x += dt * 0.55; if (c.position.x > 65) c.position.x = -65; });
     swayTrees.forEach(t => { t.crown.rotation.z = Math.sin(now * 0.0014 + t.phase) * 0.035; });
     obbyStar.rotation.y += dt * 2.2;
@@ -2240,7 +2524,7 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
 
       if (me.moving) {
         if (me.emote === 'sit') me.emote = '';
-        const speed = 6.2;
+        const speed = v3Sprint ? 10.4 : 6.4;
         const sinC = Math.sin(me.camYaw), cosC = Math.cos(me.camYaw);
         const mx = (-sinC * fwd + cosC * right) * speed * dt;
         const mz = (-cosC * fwd - sinC * right) * speed * dt;
@@ -2278,7 +2562,10 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
       }
       me.vel.y -= 23 * dt;
       me.pos.y += me.vel.y * dt;
-      if (me.pos.y <= floorY) { me.pos.y = floorY; me.vel.y = 0; me.onGround = true; }
+      if (me.pos.y <= floorY) {
+        if (!me.onGround && me.vel.y < -4) { v3Squash = 0.78; spawnV3Burst(me.pos.clone(), '#E7E5E4', 5, 1.8); }
+        me.pos.y = floorY; me.vel.y = 0; me.onGround = true; v3AirJumps = 0;
+      }
 
       if (me.emote && Date.now() > me.emoteUntil) me.emote = '';
       const sitting = (me.emote === 'sit');
@@ -2331,6 +2618,7 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
             saveProfile();
             sfx.win();
             showToast(`${f.ico} Dapat ${f.name} (${kg} kg, ${f.rLbl})! +${f.coins} 🪙`);
+            progressV3Quest('fish', 1);
             showMyBubble(`🎣 Dapat ${f.name}!`);
             addChatLog('Mancing', `${profile.name} menangkap ${f.name} (${kg} kg)!`, true);
             stopFishing();
@@ -2421,78 +2709,31 @@ h1, h2, h3, .chip, .hud-btn, .tp-btn, .dock-btn, .btab, .bact, .modal-title, #to
 })();
 </script>
 
-<!-- === V3 DIEGETIC CARTRIDGE SWITCHER + TACTILE MICRO-AUDIO === -->
+<!-- AL-MUTTAQIN ARCADE SWITCHER -->
 <style>
-#amq-cartridge-v3 {
-  position: fixed; bottom:14px;left:14px; z-index: 99990;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-#amq-cart-btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 8px 14px; border-radius: 999px;
-  background: #362214; color: #FFF8E7; border: 2px solid #F5B82E;
-  box-shadow: 0 4px 0 #24150B; cursor: pointer;
-  font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-  transition: transform 0.15s ease;
-}
-#amq-cart-btn:hover { transform: translateY(-2px); }
-#amq-cart-tray {
-  display: none; flex-direction: column; gap: 6px;
-  margin-bottom: 8px; padding: 10px; min-width: 190px;
-  background: #362214; color: #FFF8E7; border: 2px solid #F5B82E;
-  border-radius: 16px; box-shadow: 0 4px 0 #24150B;
-}
-#amq-cart-tray.open { display: flex; }
-#amq-cart-tray a {
-  display: block; padding: 8px 11px; border-radius: 10px;
-  color: #FFF8E7; text-decoration: none; font-size: 12px; font-weight: 600;
-  border: 1px solid rgba(255,255,255,0.14); transition: background 0.15s ease;
-}
-#amq-cart-tray a:hover { background: rgba(255,255,255,0.12); }
-#amq-cart-tray .amq-portal-link {
-  margin-top: 4px; background: #F5B82E; color: #111; font-weight: 800; text-align: center; border: none;
-}
+#am-arc-dock{position:fixed;bottom:14px;left:14px;z-index:99999;font-family:'Plus Jakarta Sans','Nunito',system-ui,sans-serif;}
+#am-arc-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(20,33,27,0.88);color:#FDFBF5;border:2px solid rgba(246,200,76,0.65);font-size:11px;font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.28);backdrop-filter:blur(8px);transition:transform .15s;}
+#am-arc-btn:active{transform:scale(0.95);}
+#am-arc-menu{display:none;position:absolute;bottom:44px;left:0;width:230px;background:#14211B;border:2px solid #F6C84C;border-radius:16px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,0.45);}
+#am-arc-menu.open{display:block;}
+#am-arc-menu a{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;color:#F7F3E7;text-decoration:none;font-size:12px;font-weight:700;transition:background .15s;}
+#am-arc-menu a:hover{background:rgba(246,200,76,0.18);}
+#am-arc-menu a.cur{background:rgba(246,200,76,0.28);color:#FDE68A;}
+#am-arc-menu .sep{height:1px;background:rgba(255,255,255,0.12);margin:6px 4px;}
+@media(max-width:640px){#am-arc-dock{top:10px;left:10px;bottom:auto;}#am-arc-menu{top:40px;bottom:auto;}}
 </style>
-<div id="amq-cartridge-v3" aria-label="Pindah Kaset Game Al-Muttaqin">
-  <div id="amq-cart-tray" role="menu">
-    <a href="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/" style="border-color:#F5B82E;color:#F5B82E;font-weight:800;">Heartopia 3D • AKTIF</a><a href="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V3/" style="">3D Super Hub</a><a href="https://ahmadizzuddinalqosam.github.io/Game-al-muttaqin-kids-V2/" style="">Petualangan</a><a href="https://ahmadizzuddinalqosam.github.io/Game-Jejak-Kisah-Kampung-Al-Muttaqin/" style="">Jejak Kebaikan</a>
-    <a class="amq-portal-link" href="https://ahmadizzuddinalqosam.github.io/al-muttaqin-kids/">← Portal Kids</a>
+<div id="am-arc-dock">
+  <button id="am-arc-btn" type="button" onclick="document.getElementById('am-arc-menu').classList.toggle('open')">🎮 ARCADE</button>
+  <div id="am-arc-menu">
+    <a href="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/" class="cur"><span>🏡 Heartopia 3D</span><span>V4</span></a>
+    <a href="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V3/" class=""><span>🚴 3D Super Hub</span><span>V3</span></a>
+    <a href="https://ahmadizzuddinalqosam.github.io/Game-al-muttaqin-kids-V2/" class=""><span>🧭 Petualangan Kampung</span><span>V2</span></a>
+    <a href="https://ahmadizzuddinalqosam.github.io/Game-Jejak-Kisah-Kampung-Al-Muttaqin/" class=""><span>📖 Jejak Kebaikan</span><span>V1</span></a>
+    <div class="sep"></div>
+    <a href="https://ahmadizzuddinalqosam.github.io/Al-Muttaqin-Kids/"><span>🧸 Portal Kids</span><span>↗</span></a>
+    <a href="https://ahmadizzuddinalqosam.github.io/Al-Muttaqin-Family-Ecosystem/"><span>🕌 Portal Induk</span><span>↗</span></a>
   </div>
-  <button id="amq-cart-btn" type="button" aria-expanded="false" onclick="var t=document.getElementById('amq-cart-tray');var o=t.classList.toggle('open');this.setAttribute('aria-expanded',o);">
-    <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F5B82E;"></span>
-    KASET GAME
-  </button>
 </div>
-<script>
-(function(){
-  var ctx = null;
-  var kind = "wood";
-  function playTap(){
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if(!AC) return;
-      if(!ctx) ctx = new AC();
-      if(ctx.state === 'suspended') ctx.resume();
-      var o = ctx.createOscillator();
-      var g = ctx.createGain();
-      var now = ctx.currentTime;
-      if(kind === 'wood'){ o.type='triangle'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(240, now+0.045); }
-      else if(kind === 'synth'){ o.type='sine'; o.frequency.setValueAtTime(740, now); o.frequency.exponentialRampToValueAtTime(1120, now+0.055); }
-      else if(kind === 'paper'){ o.type='triangle'; o.frequency.setValueAtTime(340, now); o.frequency.exponentialRampToValueAtTime(180, now+0.04); }
-      else { o.type='sine'; o.frequency.setValueAtTime(587.3, now); o.frequency.exponentialRampToValueAtTime(880, now+0.07); }
-      g.gain.setValueAtTime(0.035, now);
-      g.gain.exponentialRampToValueAtTime(0.0008, now+0.075);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(now); o.stop(now+0.08);
-    } catch(e){}
-  }
-  document.addEventListener('click', function(e){
-    if(e.target && e.target.closest && e.target.closest('button, .btn, .hud-btn, .dock-btn, .tp-btn, .nav-tab, .q-tab')){
-      playTap();
-    }
-  }, true);
-})();
-</script>
 
 </body>
 </html>
