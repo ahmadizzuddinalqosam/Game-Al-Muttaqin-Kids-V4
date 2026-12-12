@@ -4,10 +4,21 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Al-Muttaqin Heartopia 3D — Bangun Rumah, Ganti Baju, Mancing &amp; Online Bareng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
 <meta name="theme-color" content="#146346" />
 <link rel="manifest" href="manifest.json" />
-<style>
-  :root {
+<style id="al-muttaqin-6layer-css">
+@layer base, theme, dock, responsive;
+
+:root {
+  --sp-focus-ring: #F59E0B;
+}
+
+@layer base {
+:root {
     --em: #146346;
     --em-dark: #0B3A29;
     --em-soft: #E8F6EF;
@@ -358,42 +369,9 @@
     .chip, .hud-btn { font-size: 11px; padding: 5px 8px; }
     .form-row { grid-template-columns: 1fr; }
   }
-</style>
-
-  <!-- SEO & Structured Data (Auto-Optimized) -->
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/">
-  <meta property="og:title" content="Al-Muttaqin Heartopia 3D (V4) — Dunia 3D Kampung Al-Muttaqin">
-  <meta property="og:description" content="Dunia 3D interaktif Kampung Al-Muttaqin — jelajahi musholla, selesaikan misi ibadah & kumpulkan poin akhlak.">
-  <meta property="og:url" content="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="id_ID">
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "VideoGame",
-  "name": "Al-Muttaqin Heartopia 3D",
-  "url": "https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/",
-  "genre": "Educational",
-  "playMode": "SinglePlayer",
-  "applicationCategory": "Game"
 }
-  </script>
-  <meta name="description" content="Al-Muttaqin Heartopia 3D — Game edukasi 3D ramah anak resmi Majelis Ta'lim Al-Muttaqin. Bangun rumah, ganti baju, memancing, dan bermain online bersama." />
-  <meta property="og:image" content="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/og-image.jpg?v=20261211" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/og-image.jpg?v=20261211" />
-  <meta property="og:site_name" content="Al Muttaqin Kids — Majelis Ta'lim Al Muttaqin" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:title" content="Al-Muttaqin Heartopia 3D (V4) — Dunia 3D Kampung Al-Muttaqin" />
-  <meta name="twitter:description" content="Dunia 3D interaktif Kampung Al-Muttaqin — bangun rumah, ganti baju, memancing & misi akhlak." />
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style id="spv2-radical-dna-v4">
-
+@layer theme {
 /* === NATIVE ARCADE SWITCHER BASE === */
 #sp-arcade-dock { position: fixed; z-index: 99980; }
 #sp-arcade-fab {
@@ -426,288 +404,288 @@
    Birch Cream #FFF8EB • Terracotta #E86A33 • Honey #F5B731 • Teal #239B93 • Espresso #2B1E16
    ========================================================================== */
 :root {
-  --em: #239B93 !important;
-  --em-dark: #166B65 !important;
-  --em-soft: #E5F6F4 !important;
-  --gold: #F5B731 !important;
-  --gold-dark: #C4820A !important;
-  --cream: #FFF8EB !important;
-  --panel: #FFF8EB !important;
-  --dark-glass: rgba(43, 30, 22, 0.88) !important;
-  --ink: #2B1E16 !important;
-  --muted: #725B4B !important;
+  --em: #239B93;
+  --em-dark: #166B65;
+  --em-soft: #E5F6F4;
+  --gold: #F5B731;
+  --gold-dark: #C4820A;
+  --cream: #FFF8EB;
+  --panel: #FFF8EB;
+  --dark-glass: rgba(43, 30, 22, 0.88);
+  --ink: #2B1E16;
+  --muted: #725B4B;
   --terra: #E86A33;
   --terra-dark: #B94818;
   --wood-edge: #D9C3A3;
 }
 
 html, body {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
-  color: #2B1E16 !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #2B1E16;
 }
 
 /* 3D Nameplates: Warm Wooden Signposts */
 .p-name {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #FFF8EB !important;
-  color: #2B1E16 !important;
-  border: 2px solid #2B1E16 !important;
-  box-shadow: 0 3px 0 #2B1E16 !important;
-  border-radius: 10px !important;
-  padding: 2px 10px !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #FFF8EB;
+  color: #2B1E16;
+  border: 2px solid #2B1E16;
+  box-shadow: 0 3px 0 #2B1E16;
+  border-radius: 10px;
+  padding: 2px 10px;
   letter-spacing: 0.02em;
 }
-.p-name.online { background: #E5F6F4 !important; border-color: #166B65 !important; }
-.p-name.npc { background: #FFF2C9 !important; border-color: #C4820A !important; }
+.p-name.online { background: #E5F6F4; border-color: #166B65; }
+.p-name.npc { background: #FFF2C9; border-color: #C4820A; }
 .p-chat-bubble {
-  background: #FFFDF7 !important;
-  color: #2B1E16 !important;
-  border: 2px solid #2B1E16 !important;
-  box-shadow: 0 4px 0 rgba(43,30,22,0.22) !important;
-  border-radius: 14px !important;
-  font-weight: 700 !important;
+  background: #FFFDF7;
+  color: #2B1E16;
+  border: 2px solid #2B1E16;
+  box-shadow: 0 4px 0 rgba(43,30,22,0.22);
+  border-radius: 14px;
+  font-weight: 700;
 }
 
 /* Toast: Tactile Wood Banner */
 #toast {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #2B1E16 !important;
-  color: #FFF8EB !important;
-  border: 2.5px solid #F5B731 !important;
-  box-shadow: 0 6px 0 rgba(43,30,22,0.3) !important;
-  border-radius: 14px !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #2B1E16;
+  color: #FFF8EB;
+  border: 2.5px solid #F5B731;
+  box-shadow: 0 6px 0 rgba(43,30,22,0.3);
+  border-radius: 14px;
   letter-spacing: 0.02em;
 }
 
 /* Top HUD: Wooden Toy Tiles (Zero Generic Dark Glass!) */
-#top-hud { padding: 10px 12px !important; }
+#top-hud { padding: 10px 12px; }
 .chip {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #FFF8EB !important;
-  color: #2B1E16 !important;
-  border: 2.5px solid #2B1E16 !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 0 #2B1E16 !important;
-  font-weight: 600 !important;
-  backdrop-filter: none !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #FFF8EB;
+  color: #2B1E16;
+  border: 2.5px solid #2B1E16;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #2B1E16;
+  font-weight: 600;
+  backdrop-filter: none;
 }
 .chip-coin {
-  background: #FFF0BE !important;
-  border-color: #2B1E16 !important;
-  color: #2B1E16 !important;
+  background: #FFF0BE;
+  border-color: #2B1E16;
+  color: #2B1E16;
 }
 .chip-online {
-  background: #E5F6F4 !important;
-  border-color: #2B1E16 !important;
-  color: #144D49 !important;
+  background: #E5F6F4;
+  border-color: #2B1E16;
+  color: #144D49;
 }
 .hud-btn {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #FFF8EB !important;
-  color: #2B1E16 !important;
-  border: 2.5px solid #2B1E16 !important;
-  border-radius: 13px !important;
-  box-shadow: 0 4px 0 #2B1E16 !important;
-  font-weight: 600 !important;
-  backdrop-filter: none !important;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #FFF8EB;
+  color: #2B1E16;
+  border: 2.5px solid #2B1E16;
+  border-radius: 13px;
+  box-shadow: 0 4px 0 #2B1E16;
+  font-weight: 600;
+  backdrop-filter: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
 }
-.hud-btn:hover { background: #FFEFCC !important; transform: translateY(-1px); }
-.hud-btn:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 #2B1E16 !important; }
-.hud-btn.active { background: #E86A33 !important; color: #FFF8EB !important; }
+.hud-btn:hover { background: #FFEFCC; transform: translateY(-1px); }
+.hud-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2B1E16; }
+.hud-btn.active { background: #E86A33; color: #FFF8EB; }
 
 /* Quick Teleport Bar: Signpost Wooden Strip */
-#tp-bar { gap: 7px !important; }
+#tp-bar { gap: 7px; }
 .tp-btn {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #FFF8EB !important;
-  color: #2B1E16 !important;
-  border: 2px solid #2B1E16 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 3px 0 #2B1E16 !important;
-  font-weight: 600 !important;
-  backdrop-filter: none !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #FFF8EB;
+  color: #2B1E16;
+  border: 2px solid #2B1E16;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #2B1E16;
+  font-weight: 600;
+  backdrop-filter: none;
 }
-.tp-btn:hover { background: #F5B731 !important; color: #2B1E16 !important; transform: translateY(-1px); }
-.tp-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2B1E16 !important; }
+.tp-btn:hover { background: #F5B731; color: #2B1E16; transform: translateY(-1px); }
+.tp-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2B1E16; }
 
 /* Right Cozy Action Dock: Tactile Wooden Blocks */
-#right-dock { gap: 8px !important; }
+#right-dock { gap: 8px; }
 .dock-btn {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #FFF8EB !important;
-  color: #2B1E16 !important;
-  border: 2.5px solid #2B1E16 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 4px 0 #2B1E16 !important;
-  font-weight: 600 !important;
-  padding: 9px 14px !important;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.14s ease !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #FFF8EB;
+  color: #2B1E16;
+  border: 2.5px solid #2B1E16;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 #2B1E16;
+  font-weight: 600;
+  padding: 9px 14px;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.14s ease;
 }
-.dock-btn:hover { background: #FFE9C7 !important; transform: translateX(-2px); }
-.dock-btn:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 #2B1E16 !important; }
-.dock-btn.active { background: #E86A33 !important; color: #FFF8EB !important; }
-.dock-btn.glow { background: #F5B731 !important; color: #2B1E16 !important; }
+.dock-btn:hover { background: #FFE9C7; transform: translateX(-2px); }
+.dock-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2B1E16; }
+.dock-btn.active { background: #E86A33; color: #FFF8EB; }
+.dock-btn.glow { background: #F5B731; color: #2B1E16; }
 
 /* Build Bar: Miniature Architect Drafting Board */
 #build-bar {
-  background: #FFF8EB !important;
-  border: 3px solid #2B1E16 !important;
-  border-radius: 22px !important;
-  box-shadow: 0 8px 0 #2B1E16, 0 18px 34px rgba(43,30,22,0.28) !important;
+  background: #FFF8EB;
+  border: 3px solid #2B1E16;
+  border-radius: 22px;
+  box-shadow: 0 8px 0 #2B1E16, 0 18px 34px rgba(43,30,22,0.28);
 }
 .btab {
-  font-family: 'Fredoka', sans-serif !important;
-  border: 2px solid #2B1E16 !important;
-  border-radius: 11px !important;
-  background: #F4E6CE !important;
-  color: #2B1E16 !important;
+  font-family: 'Fredoka', sans-serif;
+  border: 2px solid #2B1E16;
+  border-radius: 11px;
+  background: #F4E6CE;
+  color: #2B1E16;
 }
-.btab.active { background: #239B93 !important; color: #FFF8EB !important; box-shadow: 0 3px 0 #166B65 !important; }
+.btab.active { background: #239B93; color: #FFF8EB; box-shadow: 0 3px 0 #166B65; }
 .bact {
-  font-family: 'Fredoka', sans-serif !important;
-  border: 2px solid #2B1E16 !important;
-  border-radius: 11px !important;
-  box-shadow: 0 3px 0 #2B1E16 !important;
-  background: #FFFDF7 !important;
-  color: #2B1E16 !important;
+  font-family: 'Fredoka', sans-serif;
+  border: 2px solid #2B1E16;
+  border-radius: 11px;
+  box-shadow: 0 3px 0 #2B1E16;
+  background: #FFFDF7;
+  color: #2B1E16;
 }
-.bact.danger { background: #FFE1DB !important; color: #B93818 !important; }
-#btn-exit-build { background: #E86A33 !important; color: #FFF8EB !important; border-color: #2B1E16 !important; }
+.bact.danger { background: #FFE1DB; color: #B93818; }
+#btn-exit-build { background: #E86A33; color: #FFF8EB; border-color: #2B1E16; }
 .b-item {
-  border: 2px solid #D9C3A3 !important;
-  border-radius: 14px !important;
-  background: #FFFDF7 !important;
+  border: 2px solid #D9C3A3;
+  border-radius: 14px;
+  background: #FFFDF7;
 }
 .b-item.selected {
-  border: 2.5px solid #E86A33 !important;
-  background: #FFF0E5 !important;
-  box-shadow: 0 3px 0 #E86A33 !important;
+  border: 2.5px solid #E86A33;
+  background: #FFF0E5;
+  box-shadow: 0 3px 0 #E86A33;
 }
 
 /* Fishing Gauge: Brass & Wood Tackle Box */
 #fish-ui {
-  background: #FFF8EB !important;
-  border: 3px solid #2B1E16 !important;
-  border-radius: 22px !important;
-  box-shadow: 0 7px 0 #2B1E16 !important;
+  background: #FFF8EB;
+  border: 3px solid #2B1E16;
+  border-radius: 22px;
+  box-shadow: 0 7px 0 #2B1E16;
 }
-#fish-status { font-family: 'Fredoka', sans-serif !important; color: #2B1E16 !important; }
-.fish-track { border: 2.5px solid #2B1E16 !important; background: #D9F2F7 !important; border-radius: 14px !important; }
-#fish-zone { background: rgba(35, 155, 147, 0.42) !important; border: 2px solid #166B65 !important; }
+#fish-status { font-family: 'Fredoka', sans-serif; color: #2B1E16; }
+.fish-track { border: 2.5px solid #2B1E16; background: #D9F2F7; border-radius: 14px; }
+#fish-zone { background: rgba(35, 155, 147, 0.42); border: 2px solid #166B65; }
 #btn-reel {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #E86A33 !important;
-  color: #FFF8EB !important;
-  border: 2.5px solid #2B1E16 !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 0 #2B1E16 !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #E86A33;
+  color: #FFF8EB;
+  border: 2.5px solid #2B1E16;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #2B1E16;
 }
-#btn-reel:active { transform: translateY(3px); box-shadow: 0 1px 0 #2B1E16 !important; }
+#btn-reel:active { transform: translateY(3px); box-shadow: 0 1px 0 #2B1E16; }
 
 /* Chat & Emotes: Warm Comic Bubble Strip */
 #chat-wrap {
-  background: rgba(255, 248, 235, 0.94) !important;
-  border: 2.5px solid #2B1E16 !important;
-  border-radius: 18px !important;
-  box-shadow: 0 5px 0 #2B1E16 !important;
-  backdrop-filter: none !important;
+  background: rgba(255, 248, 235, 0.94);
+  border: 2.5px solid #2B1E16;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 #2B1E16;
+  backdrop-filter: none;
 }
-.chat-line { color: #2B1E16 !important; }
-.chat-line b { color: #E86A33 !important; }
-.chat-line.sys { color: #166B65 !important; font-weight: 700; }
+.chat-line { color: #2B1E16; }
+.chat-line b { color: #E86A33; }
+.chat-line.sys { color: #166B65; font-weight: 700; }
 .qc-btn {
-  background: #F4E6CE !important;
-  color: #2B1E16 !important;
-  border: 1.5px solid #2B1E16 !important;
-  border-radius: 9px !important;
-  font-weight: 700 !important;
+  background: #F4E6CE;
+  color: #2B1E16;
+  border: 1.5px solid #2B1E16;
+  border-radius: 9px;
+  font-weight: 700;
 }
-.qc-btn:hover { background: #F5B731 !important; }
+.qc-btn:hover { background: #F5B731; }
 #chat-input {
-  background: #FFFFFF !important;
-  color: #2B1E16 !important;
-  border: 2px solid #2B1E16 !important;
-  border-radius: 10px !important;
+  background: #FFFFFF;
+  color: #2B1E16;
+  border: 2px solid #2B1E16;
+  border-radius: 10px;
 }
 #chat-send {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #239B93 !important;
-  color: #FFF8EB !important;
-  border: 2px solid #2B1E16 !important;
-  border-radius: 10px !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #239B93;
+  color: #FFF8EB;
+  border: 2px solid #2B1E16;
+  border-radius: 10px;
 }
 .em-btn {
-  background: #FFF8EB !important;
-  border: 2px solid #2B1E16 !important;
-  box-shadow: 0 3px 0 #2B1E16 !important;
-  border-radius: 12px !important;
+  background: #FFF8EB;
+  border: 2px solid #2B1E16;
+  box-shadow: 0 3px 0 #2B1E16;
+  border-radius: 12px;
 }
 
 /* Modals & Start Overlay: Wooden Postcard Entry Stage */
 #start-overlay {
   background: radial-gradient(circle at 20% 15%, rgba(245,183,49,0.28), transparent 45%),
-              linear-gradient(155deg, rgba(22,107,101,0.88), rgba(43,30,22,0.84)) !important;
-  backdrop-filter: blur(8px) !important;
+              linear-gradient(155deg, rgba(22,107,101,0.88), rgba(43,30,22,0.84));
+  backdrop-filter: blur(8px);
 }
 #start-overlay .start-card, .modal-card {
-  background: #FFF8EB !important;
-  border: 3.5px solid #2B1E16 !important;
-  border-radius: 26px !important;
-  box-shadow: 0 10px 0 #2B1E16, 0 24px 50px rgba(0,0,0,0.34) !important;
-  color: #2B1E16 !important;
+  background: #FFF8EB;
+  border: 3.5px solid #2B1E16;
+  border-radius: 26px;
+  box-shadow: 0 10px 0 #2B1E16, 0 24px 50px rgba(0,0,0,0.34);
+  color: #2B1E16;
 }
 #start-overlay h1, .modal-head h2 {
-  font-family: 'Fredoka', sans-serif !important;
-  color: #2B1E16 !important;
+  font-family: 'Fredoka', sans-serif;
+  color: #2B1E16;
   letter-spacing: -0.01em;
 }
 .btn-start {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #E86A33 !important;
-  color: #FFF8EB !important;
-  border: 3px solid #2B1E16 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 6px 0 #2B1E16 !important;
-  font-size: 16px !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #E86A33;
+  color: #FFF8EB;
+  border: 3px solid #2B1E16;
+  border-radius: 16px;
+  box-shadow: 0 6px 0 #2B1E16;
+  font-size: 16px;
   letter-spacing: 0.03em;
-  transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
-.btn-start:hover { background: #F07640 !important; transform: translateY(-1px); }
-.btn-start:active { transform: translateY(4px) !important; box-shadow: 0 2px 0 #2B1E16 !important; }
+.btn-start:hover { background: #F07640; transform: translateY(-1px); }
+.btn-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #2B1E16; }
 #start-overlay input, .modal-card input {
-  background: #FFFFFF !important;
-  border: 2.5px solid #2B1E16 !important;
-  border-radius: 12px !important;
-  color: #2B1E16 !important;
-  font-weight: 700 !important;
+  background: #FFFFFF;
+  border: 2.5px solid #2B1E16;
+  border-radius: 12px;
+  color: #2B1E16;
+  font-weight: 700;
 }
 .eco-links a {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #F4E6CE !important;
-  color: #2B1E16 !important;
-  border: 2px solid #2B1E16 !important;
-  border-radius: 10px !important;
-  box-shadow: 0 2px 0 #2B1E16 !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #F4E6CE;
+  color: #2B1E16;
+  border: 2px solid #2B1E16;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 #2B1E16;
 }
-.eco-links a:hover { background: #F5B731 !important; }
+.eco-links a:hover { background: #F5B731; }
 
 /* Mobile Joystick: Tactile Toy Knob */
 #joy-base {
-  background: rgba(255, 248, 235, 0.55) !important;
-  border: 3px solid #2B1E16 !important;
+  background: rgba(255, 248, 235, 0.55);
+  border: 3px solid #2B1E16;
 }
 #joy-knob {
-  background: #E86A33 !important;
-  border: 3px solid #2B1E16 !important;
-  box-shadow: 0 4px 0 #2B1E16 !important;
+  background: #E86A33;
+  border: 3px solid #2B1E16;
+  box-shadow: 0 4px 0 #2B1E16;
 }
 #m-jump-btn {
-  font-family: 'Fredoka', sans-serif !important;
-  background: #F5B731 !important;
-  color: #2B1E16 !important;
-  border: 3px solid #2B1E16 !important;
-  box-shadow: 0 5px 0 #2B1E16 !important;
+  font-family: 'Fredoka', sans-serif;
+  background: #F5B731;
+  color: #2B1E16;
+  border: 3px solid #2B1E16;
+  box-shadow: 0 5px 0 #2B1E16;
 }
 
 /* Native Switcher Theme V4 (Top-Right Below HUD / Bottom-Right safe on desktop, top-left safe on mobile) */
@@ -737,22 +715,6 @@ html, body {
   #sp-arcade-dock.sw-v4 { top: auto; bottom: 10px; right: auto; left: 50%; transform: translateX(-50%); }
   .sw-v4 #sp-arcade-drawer { bottom: 54px; right: 12px; left: 12px; margin: 0 auto; }
 }
-
-</style>
-<style id="spv3-game-360">
-html, body { max-width: 100vw; }
-button, .btn, .hud-btn, .dock-btn, .tp-btn, .q-tab, .nav-tab { touch-action: manipulation; }
-#sp-arcade-dock { padding-bottom: env(safe-area-inset-bottom, 0px); }
-@media (max-width: 390px) {
-  .topbar { padding: 8px 10px !important; gap: 6px !important; }
-  .brand-title, .brand-name { font-size: 0.95rem !important; }
-  .hud-btn { padding: 5px 8px !important; font-size: 11px !important; }
-  #sp-arcade-fab { padding: 7px 10px !important; font-size: 11px !important; }
-}
-</style>
-
-<style id="bl-g4">
-
 body::after {
   content: "";
   position: fixed;
@@ -763,15 +725,146 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms; transition-duration: 0.01ms; }
 }
 
 /* V4 BEYOND-LIMITS: SPRING WOOD-KEYCAP PHYSICS & CLEAN 360px HUD */
 .hud-btn, .dock-btn, .tp-btn, .btn-start, #btn-reel {
-  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease !important;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+}
 }
 
+@layer dock {
+
+/* === 6-LAYER ACCESSIBLE CARTRIDGE DOCK & TOUCH PRECISION === */
+#sp-arcade-fab {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+#sp-arcade-fab:focus-visible,
+.sp-sw-item:focus-visible,
+.sp-sw-x:focus-visible,
+.sp-sw-fs:focus-visible,
+.sp-sw-foot a:focus-visible {
+  outline: 2.5px solid var(--sp-focus-ring, #D4A037);
+  outline-offset: 2px;
+}
+.sp-sw-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sp-sw-fs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+.sp-sw-fs:hover { opacity: 1; }
+.sp-sw-fs:active { transform: scale(0.96); }
+.sp-sw-x {
+  min-width: 32px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sp-sw-foot.sp-sw-foot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+.sp-sw-foot.sp-sw-foot-grid a {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+}
+
+@layer responsive {
+html, body { max-width: 100vw; }
+button, .btn, .hud-btn, .dock-btn, .tp-btn, .q-tab, .nav-tab { touch-action: manipulation; }
+#sp-arcade-dock { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 390px) {
+  .topbar { padding: 8px 10px; gap: 6px; }
+  .brand-title, .brand-name { font-size: 0.95rem; }
+  .hud-btn { padding: 5px 8px; font-size: 11px; }
+  #sp-arcade-fab { padding: 7px 10px; font-size: 11px; }
+}
+
+@media (max-width: 380px) {
+  #sp-arcade-dock {
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    left: 10px;
+  }
+  #sp-arcade-drawer {
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
+
+}
 </style>
+
+  <!-- SEO & Structured Data (Auto-Optimized) -->
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/">
+  <meta property="og:title" content="Al-Muttaqin Heartopia 3D (V4) — Dunia 3D Kampung Al-Muttaqin">
+  <meta property="og:description" content="Dunia 3D interaktif Kampung Al-Muttaqin — jelajahi musholla, selesaikan misi ibadah & kumpulkan poin akhlak.">
+  <meta property="og:url" content="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Al-Muttaqin Heartopia 3D",
+  "url": "https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/",
+  "genre": "Educational",
+  "playMode": "SinglePlayer",
+  "applicationCategory": "Game"
+}
+  </script>
+  <meta name="description" content="Al-Muttaqin Heartopia 3D — Game edukasi 3D ramah anak resmi Majelis Ta'lim Al-Muttaqin. Bangun rumah, ganti baju, memancing, dan bermain online bersama." />
+  <meta property="og:image" content="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/og-image.jpg?v=20261211" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V4/og-image.jpg?v=20261211" />
+  <meta property="og:site_name" content="Al Muttaqin Kids — Majelis Ta'lim Al Muttaqin" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:title" content="Al-Muttaqin Heartopia 3D (V4) — Dunia 3D Kampung Al-Muttaqin" />
+  <meta name="twitter:description" content="Dunia 3D interaktif Kampung Al-Muttaqin — bangun rumah, ganti baju, memancing & misi akhlak." />
+
+
+
+
+
+
 </head>
 <body>
 <canvas id="game-canvas"></canvas>
@@ -2683,27 +2776,89 @@ body::after {
 
 <!-- SUPER PROMPT V2.0: NATIVE ARCADE SWITCHER (V4) -->
 <div id="sp-arcade-dock" class="sw-v4">
-  <button id="sp-arcade-fab" type="button" aria-label="Buka Menu Seri Game Al-Muttaqin"
-    onclick="document.getElementById('sp-arcade-drawer').classList.toggle('open')">
-    <span class="sp-fab-dot"></span><span>ARCADE • SERI #4</span>
+  <button id="sp-arcade-fab" type="button" aria-label="Buka Menu Seri Game Al-Muttaqin" aria-expanded="false" aria-controls="sp-arcade-drawer">
+    <span class="sp-fab-dot" aria-hidden="true"></span><span>ARCADE • SERI #4</span>
   </button>
-  <div id="sp-arcade-drawer" role="dialog" aria-label="Pindah Game & Portal">
+  <div id="sp-arcade-drawer" role="dialog" aria-label="Pindah Game &amp; Portal Ekosistem">
     <div class="sp-sw-head">
       <span>SERI GAME AL-MUTTAQIN</span>
-      <button type="button" class="sp-sw-x" onclick="document.getElementById('sp-arcade-drawer').classList.remove('open')">✕</button>
+      <div class="sp-sw-actions">
+        <button type="button" id="sp-sw-fs" class="sp-sw-fs" aria-label="Mode Layar Penuh" title="Layar Penuh">⛶ Penuh</button>
+        <button type="button" class="sp-sw-x" data-sp-close="1" aria-label="Tutup Menu">✕</button>
+      </div>
     </div>
     <div class="sp-sw-list">
-      <a class="sp-sw-item is-current" href="#" onclick="document.getElementById('sp-arcade-drawer').classList.remove('open');return false;"><div><div class="sp-sw-t">Heartopia 3D</div><div class="sp-sw-s">Bangun Rumah & Online</div></div><span class="sp-sw-now">AKTIF</span></a>
+      <a class="sp-sw-item is-current" href="#" aria-current="page" data-sp-close="1"><div><div class="sp-sw-t">Heartopia 3D</div><div class="sp-sw-s">Bangun Rumah &amp; Online</div></div><span class="sp-sw-now">AKTIF</span></a>
       <a class="sp-sw-item" href="https://ahmadizzuddinalqosam.github.io/Game-Al-Muttaqin-Kids-V3/"><div><div class="sp-sw-t">Super Hub 3D</div><div class="sp-sw-s">8-in-1 WebGL Arcade</div></div><span class="sp-sw-go">MAIN →</span></a>
-      <a class="sp-sw-item" href="https://ahmadizzuddinalqosam.github.io/Game-al-muttaqin-kids-V2/"><div><div class="sp-sw-t">Petualangan Kampung</div><div class="sp-sw-s">Atlas & Ujian MUMTAZ</div></div><span class="sp-sw-go">MAIN →</span></a>
+      <a class="sp-sw-item" href="https://ahmadizzuddinalqosam.github.io/Game-al-muttaqin-kids-V2/"><div><div class="sp-sw-t">Petualangan Kampung</div><div class="sp-sw-s">Atlas &amp; Ujian MUMTAZ</div></div><span class="sp-sw-go">MAIN →</span></a>
       <a class="sp-sw-item" href="https://ahmadizzuddinalqosam.github.io/Game-Jejak-Kisah-Kampung-Al-Muttaqin/"><div><div class="sp-sw-t">Jejak Kebaikan</div><div class="sp-sw-s">Kisah Keluarga #1</div></div><span class="sp-sw-go">MAIN →</span></a>
     </div>
-    <div class="sp-sw-foot">
+    <div class="sp-sw-foot sp-sw-foot-grid">
       <a href="https://ahmadizzuddinalqosam.github.io/al-muttaqin-kids/">← Portal Kids</a>
       <a href="https://ahmadizzuddinalqosam.github.io/Al-Muttaqin-Family-Ecosystem/">Portal Induk</a>
+      <a href="https://ahmadizzuddinalqosam.github.io/Al-Muttaqin-Family-Ecosystem/daftar-ngaji.html">Daftar Ngaji</a>
+      <a href="https://ahmadizzuddinalqosam.github.io/Al-Muttaqin-Family-Ecosystem/tawaquf-akbar-2027.html">Tawaquf 2027</a>
     </div>
   </div>
 </div>
 
+<script id="sp-arcade-dock-js">
+(function () {
+  var dock = document.getElementById('sp-arcade-dock');
+  var fab = document.getElementById('sp-arcade-fab');
+  var drawer = document.getElementById('sp-arcade-drawer');
+  var fsBtn = document.getElementById('sp-sw-fs');
+  if (!dock || !fab || !drawer) return;
+
+  function setOpen(next) {
+    drawer.classList.toggle('open', next);
+    fab.setAttribute('aria-expanded', next ? 'true' : 'false');
+  }
+
+  fab.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setOpen(!drawer.classList.contains('open'));
+  });
+
+  dock.querySelectorAll('[data-sp-close="1"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      if (el.tagName === 'A') e.preventDefault();
+      setOpen(false);
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (drawer.classList.contains('open') && !dock.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) {
+      setOpen(false);
+      fab.focus();
+    }
+  });
+
+  if (fsBtn) {
+    function syncFs() {
+      var active = !!document.fullscreenElement;
+      fsBtn.textContent = active ? '✕ Keluar' : '⛶ Penuh';
+      fsBtn.setAttribute('aria-label', active ? 'Keluar Mode Layar Penuh' : 'Mode Layar Penuh');
+    }
+    fsBtn.addEventListener('click', function () {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      } catch (_) {}
+    });
+    document.addEventListener('fullscreenchange', syncFs);
+    syncFs();
+  }
+})();
+</script>
 </body>
 </html>
