@@ -2286,7 +2286,7 @@ button, .btn, .hud-btn, .dock-btn, .tp-btn, .q-tab, .nav-tab { touch-action: man
     log.scrollTop = log.scrollHeight;
   }
 
-  let toastT = null;
+  var toastT = null;
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
