@@ -668,7 +668,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.88;
+renderer.toneMappingExposure = 0.94;
 renderer.setClearColor(0xAECAE0, 1);
 
 const scene = new THREE.Scene();
@@ -694,24 +694,64 @@ const skyUniforms = {
   uSunDir:   { value: new THREE.Vector3(0.55, 0.52, 0.48).normalize() },
   uSunColor: { value: new THREE.Color(0xFFEEC8) }
 };
-const skyDome = new THREE.Mesh(
-  new THREE.SphereGeometry(310, 32, 20),
-  new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
-    vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `
-      uniform vec3 uTopColor, uMidColor, uBotColor, uSunDir, uSunColor; varying vec3 vW;
-      void main(){
-        vec3 d = normalize(vW); float h = clamp(d.y, 0.0, 1.0);
-        vec3 c = mix(uBotColor, uMidColor, smoothstep(0.0, 0.24, h));
-        c = mix(c, uTopColor, smoothstep(0.22, 0.85, h));
-        float s = max(dot(d, normalize(uSunDir)), 0.0);
-        c += uSunColor * (pow(s, 36.0) * 0.55 + pow(s, 6.0) * 0.14);
-        gl_FragColor = vec4(c, 1.0);
-      }`
-  })
-);
+const skyShaderMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
+  vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `
+    uniform vec3 uTopColor, uMidColor, uBotColor, uSunDir, uSunColor; varying vec3 vW;
+    void main(){
+      vec3 d = normalize(vW); float h = clamp(d.y, 0.0, 1.0);
+      vec3 c = mix(uBotColor, uMidColor, smoothstep(0.0, 0.24, h));
+      c = mix(c, uTopColor, smoothstep(0.22, 0.85, h));
+      float s = max(dot(d, normalize(uSunDir)), 0.0);
+      c += uSunColor * (pow(s, 36.0) * 0.55 + pow(s, 6.0) * 0.14);
+      gl_FragColor = vec4(c, 1.0);
+    }`
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(310, 40, 24), skyShaderMat);
 scene.add(skyDome);
+
+// =========================================================================
+// V14 PHOTOREALISTIC CC0 PBR TEXTURES & REAL SKY PANORAMA (POLY HAVEN CC0)
+// =========================================================================
+const pbrLoader = new THREE.TextureLoader();
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+function loadPBRTex(url, rx, ry, isColor) {
+  const t = pbrLoader.load(url);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = maxAniso;
+  t.encoding = isColor ? THREE.sRGBEncoding : THREE.LinearEncoding;
+  return t;
+}
+const pbrRoofDiff       = loadPBRTex('./pbr_roof_diff.jpg', 2.2, 2.2, true);
+const pbrRoofNor        = loadPBRTex('./pbr_roof_nor.jpg', 2.2, 2.2, false);
+const pbrAsphaltDiff    = loadPBRTex('./pbr_asphalt_diff.jpg', 1, 1, true);
+const pbrAsphaltNor     = loadPBRTex('./pbr_asphalt_nor.jpg', 1, 1, false);
+const pbrPaverDiff      = loadPBRTex('./pbr_paver_diff.jpg', 1, 1, true);
+const pbrPaverNor       = loadPBRTex('./pbr_paver_nor.jpg', 1, 1, false);
+const pbrPaverPlazaDiff = loadPBRTex('./pbr_paver_diff.jpg', 6.5, 6.2, true);
+const pbrPaverPlazaNor  = loadPBRTex('./pbr_paver_nor.jpg', 6.5, 6.2, false);
+const pbrPlasterDiff    = loadPBRTex('./pbr_plaster_diff.jpg', 2.5, 2.5, true);
+const pbrPlasterNor     = loadPBRTex('./pbr_plaster_nor.jpg', 2.5, 2.5, false);
+const pbrPlasterPadDiff = loadPBRTex('./pbr_plaster_diff.jpg', 0.24, 0.24, true);
+const pbrPlasterPadNor  = loadPBRTex('./pbr_plaster_nor.jpg', 0.24, 0.24, false);
+
+let skyRealMat = null;
+pbrLoader.load('./pbr_sky_real.jpg', (skyTex) => {
+  skyTex.encoding = THREE.sRGBEncoding;
+  skyTex.mapping = THREE.EquirectangularReflectionMapping;
+  skyRealMat = new THREE.MeshBasicMaterial({
+    map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, color: 0xFFFFFF
+  });
+  skyDome.material = skyRealMat;
+  try {
+    const pm = new THREE.PMREMGenerator(renderer);
+    pm.compileEquirectangularShader();
+    scene.environment = pm.fromEquirectangular(skyTex).texture;
+    pm.dispose();
+  } catch (e) {}
+});
 
 // Procedural Warm Sky PMREM Environment Map (Natural Sky Bounce on Every Surface!)
 (() => {
@@ -887,8 +927,11 @@ function makeKampungPadTex() {
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.18, 0.18); t.encoding = THREE.sRGBEncoding; return t;
 }
-const kampungPadTex = makeKampungPadTex();
-const rtPadMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, map: kampungPadTex, roughness: 0.94, transparent: true, opacity: 0.96 });
+const rtPadMat = new THREE.MeshStandardMaterial({
+  color: 0xDDD6C7, map: pbrPlasterPadDiff, normalMap: pbrPlasterPadNor,
+  normalScale: new THREE.Vector2(0.85, 0.85), roughness: 0.90, metalness: 0.03,
+  transparent: true, opacity: 0.96
+});
 const rtPad = new THREE.Mesh(new THREE.ShapeGeometry(rtShape), rtPadMat);
 rtPad.rotation.x = -Math.PI / 2; rtPad.position.y = 0.02; rtPad.receiveShadow = true;
 scene.add(rtPad);
@@ -899,11 +942,17 @@ const surroundingGroup = new THREE.Group();
 (() => {
   const n = REAL_SURROUNDING.length;
   const wallGeo = new THREE.BoxGeometry(1, 1, 1);
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xF4EFE6, map: makeHouseFacadeTex(), roughness: 0.86, metalness: 0.04 });
+  const wallMat = new THREE.MeshStandardMaterial({
+    color: 0xF4EFE6, map: makeHouseFacadeTex(), normalMap: pbrPlasterNor,
+    normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.84, metalness: 0.04
+  });
   const roofBoxGeo = new THREE.BoxGeometry(1, 0.35, 1);
   const roofPyrGeo = new THREE.ConeGeometry(0.72, 1.35, 4);
   roofPyrGeo.rotateY(Math.PI / 4);
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.78, metalness: 0.06 });
+  const roofMat = new THREE.MeshStandardMaterial({
+    color: 0xF5E6DC, map: pbrRoofDiff, normalMap: pbrRoofNor,
+    normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.74, metalness: 0.06
+  });
 
   const wallInst = new THREE.InstancedMesh(wallGeo, wallMat, n);
   wallInst.receiveShadow = true; wallInst.castShadow = true;
@@ -1010,8 +1059,14 @@ for (let i = 0; i < RT05.poly.length; i++) {
 
 // Render ALL 32 Real RT 05 Gangs + Authentic Green DKI Street Signs!
 const mainGangNums = new Set([1, 2, 4, 5, 6, 10, 12, 13, 28, 29]);
-const gangRoadMatMain = toonMat(0xFFFFFF, { map: makeRoadTex('#868178', 'rgba(62,58,52,0.22)'), roughness: 0.94 });
-const gangRoadMatAlley = toonMat(0xFFFFFF, { map: makeRoadTex('#AFA594', 'rgba(78,70,58,0.22)'), roughness: 0.94 });
+const gangRoadMatMain = new THREE.MeshStandardMaterial({
+  color: 0xDCDAD5, map: pbrAsphaltDiff, normalMap: pbrAsphaltNor,
+  normalScale: new THREE.Vector2(1.15, 1.15), roughness: 0.86, metalness: 0.05
+});
+const gangRoadMatAlley = new THREE.MeshStandardMaterial({
+  color: 0xEAE4DA, map: pbrPaverDiff, normalMap: pbrPaverNor,
+  normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.84, metalness: 0.04
+});
 const poleMat = toonMat(0x475569, { rim: 0.1 });
 
 RT05.gangs.forEach(g => {
@@ -1020,7 +1075,15 @@ RT05.gangs.forEach(g => {
   const isMain = mainGangNums.has(g.num);
   const w = isMain ? 3.2 : 2.1;
   if (len >= 0.4) {
-    const seg = new THREE.Mesh(new THREE.BoxGeometry(w, 0.09, len + w * 0.55), isMain ? gangRoadMatMain : gangRoadMatAlley);
+    const segLen = len + w * 0.55;
+    const segGeo = new THREE.BoxGeometry(w, 0.09, segLen);
+    const uvAttr = segGeo.attributes.uv;
+    const tileScale = isMain ? 3.2 : 2.4;
+    for (let vi = 0; vi < uvAttr.count; vi++) {
+      uvAttr.setXY(vi, uvAttr.getX(vi) * (w / tileScale), uvAttr.getY(vi) * (segLen / tileScale));
+    }
+    uvAttr.needsUpdate = true;
+    const seg = new THREE.Mesh(segGeo, isMain ? gangRoadMatMain : gangRoadMatAlley);
     seg.position.set((x1 + x2) / 2, isMain ? 0.055 : 0.045, (z1 + z2) / 2);
     seg.rotation.y = Math.atan2(x2 - x1, z2 - z1);
     seg.receiveShadow = true;
@@ -1075,7 +1138,10 @@ const canalWater = new THREE.Mesh(
 canalWater.rotation.x = -Math.PI / 2; canalWater.position.set(40, 0.12, -112.5);
 scene.add(canalWater);
 
-const tanggulMat = toonMat(0xD4CBB8);
+const tanggulMat = new THREE.MeshStandardMaterial({
+  color: 0xD2C8B6, map: pbrPlasterDiff, normalMap: pbrPlasterNor,
+  normalScale: new THREE.Vector2(1.0, 1.0), roughness: 0.90, metalness: 0.03
+});
 const tanggulS = new THREE.Mesh(new THREE.BoxGeometry(340, 0.72, 1.4), tanggulMat);
 tanggulS.position.set(40, 0.36, -104.8); tanggulS.receiveShadow = true; scene.add(tanggulS);
 const tanggulN = new THREE.Mesh(new THREE.BoxGeometry(340, 0.72, 1.4), tanggulMat);
@@ -1115,7 +1181,10 @@ const mushollaGroup = new THREE.Group();
 const glowWindows = [];
 const lampGlows = [];
 
-const plazaMesh = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.18, 17.5), toonMat(0xFFFFFF, { map: makePlazaTex(), rim: 0 }));
+const plazaMesh = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.18, 17.5), new THREE.MeshStandardMaterial({
+  color: 0xF0EAE0, map: pbrPaverPlazaDiff, normalMap: pbrPaverPlazaNor,
+  normalScale: new THREE.Vector2(1.15, 1.15), roughness: 0.80, metalness: 0.05
+}));
 plazaMesh.position.set(0, 0.08, -1.5); plazaMesh.receiveShadow = true;
 mushollaGroup.add(plazaMesh);
 
@@ -1159,7 +1228,14 @@ function loadEmbeddedMusholla() {
         } else if (hsl.l > 0.84 && hsl.s < 0.15) {
           col.setHex(0xF2ECE0);
         }
-        obj.material = toonMat(col, { roughness: (hsl.h > 0.09 && hsl.h < 0.17 && hsl.s > 0.35) ? 0.36 : 0.85, metalness: (hsl.h > 0.09 && hsl.h < 0.17 && hsl.s > 0.35) ? 0.38 : 0.05, side: (m && m.side) || THREE.FrontSide });
+        const isGold = (hsl.h > 0.09 && hsl.h < 0.17 && hsl.s > 0.35);
+        obj.material = toonMat(col, {
+          roughness: isGold ? 0.32 : 0.82,
+          metalness: isGold ? 0.45 : 0.05,
+          normalMap: isGold ? null : pbrPlasterNor,
+          normalScale: isGold ? new THREE.Vector2(0, 0) : new THREE.Vector2(0.55, 0.55),
+          side: (m && m.side) || THREE.FrontSide
+        });
       }
     });
     mushollaGroup.add(gltf.scene);
@@ -1174,9 +1250,13 @@ function buildKiosk(x, z, wallCol, roofCol, awningCol, title, sub) {
   const g = new THREE.Group();
   const base = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.24, 4.6), toonMat(0xD8CCB8));
   base.position.y = 0.12; base.receiveShadow = true; g.add(base);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.0, 3.8), toonMat(wallCol));
+  const body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.0, 3.8), new THREE.MeshStandardMaterial({
+    color: wallCol, map: pbrPlasterDiff, normalMap: pbrPlasterNor, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.85
+  }));
   body.position.y = 1.7; body.castShadow = true; body.receiveShadow = true; g.add(body);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(3.75, 1.55, 4), toonMat(roofCol));
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(3.75, 1.55, 4), new THREE.MeshStandardMaterial({
+    color: roofCol, map: pbrRoofDiff, normalMap: pbrRoofNor, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.74
+  }));
   roof.rotation.y = Math.PI / 4; roof.position.y = 4.02; roof.castShadow = true; g.add(roof);
   const awning = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.16, 1.45), toonMat(awningCol));
   awning.position.set(0, 2.48, 2.35); awning.rotation.x = 0.22; awning.castShadow = true; g.add(awning);
@@ -1353,14 +1433,22 @@ const clayTileTex = makeClayTileTex();
 const gableGeo = createGableRoofGeo();
 const hipRoofGeo = new THREE.ConeGeometry(0.80, 1, 4); hipRoofGeo.rotateY(Math.PI / 4);
 
-const facadeMats = [0, 1, 2, 3].map(v => toonMat(0xFFFFFF, { map: makeKampungFacade(v), roughness: 0.9 }));
-const roofTileMat = toonMat(0xFFFFFF, { map: clayTileTex, roughness: 0.86 });
-const canopyMat = toonMat(0x475A57, { roughness: 0.62, metalness: 0.25 });
-const balconyRailMat = toonMat(0x2D3330, { roughness: 0.5, metalness: 0.4 });
-const pillarMat = toonMat(0xE8E0D0, { roughness: 0.88 });
+const facadeMats = [0, 1, 2, 3].map(v => new THREE.MeshStandardMaterial({
+  color: 0xFFFFFF, map: makeKampungFacade(v), normalMap: pbrPlasterNor,
+  normalScale: new THREE.Vector2(0.85, 0.85), roughness: 0.84, metalness: 0.04
+}));
+const roofTileMat = new THREE.MeshStandardMaterial({
+  color: 0xFFFFFF, map: pbrRoofDiff, normalMap: pbrRoofNor,
+  normalScale: new THREE.Vector2(1.3, 1.3), roughness: 0.72, metalness: 0.06
+});
+const canopyMat = toonMat(0x475A57, { roughness: 0.55, metalness: 0.30 });
+const balconyRailMat = toonMat(0x2D3330, { roughness: 0.45, metalness: 0.45 });
+const pillarMat = new THREE.MeshStandardMaterial({
+  color: 0xE8E0D0, normalMap: pbrPlasterNor, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.86
+});
 
-const wallCols = [0xEFE7D8, 0xE6DAC5, 0xDCE1D7, 0xEAD8CA, 0xE2DDD2, 0xE8E0CB].map(c => new THREE.Color(c));
-const roofCols = [0x9B4B34, 0x843D2B, 0xA85B3C, 0x515E5A, 0x735645].map(c => new THREE.Color(c));
+const wallCols = [0xF2EBE0, 0xEAE0CE, 0xE2E7DE, 0xEFE0D4, 0xE8E3D8, 0xECE5D2].map(c => new THREE.Color(c));
+const roofCols = [0xEED5C8, 0xDFC1B0, 0xF5DCCB, 0xC6D2CC, 0xD8C4B4].map(c => new THREE.Color(c));
 
 const buckets = [[], [], [], []];
 const colliders = [];
@@ -2049,6 +2137,7 @@ function cycleTimeOfDay() {
     { top:0x111B2E, mid:0x223652, bot:0x394D66, fog:0x1E2B3E, sun:0x9BB8DC, sunI:0.62, hs:0x44668C, hg:0x1B2420, hi:0.42, win:0xFFCB5C, exp:0.96 }
   ][STATE.timeMode];
   skyUniforms.uTopColor.value.setHex(ps.top); skyUniforms.uMidColor.value.setHex(ps.mid); skyUniforms.uBotColor.value.setHex(ps.bot);
+  if (skyRealMat) skyRealMat.color.setHex([0xFFFFFF, 0xF2AE7E, 0x1D2E4C][STATE.timeMode]);
   scene.fog.color.setHex(ps.fog); sunLight.color.setHex(ps.sun); sunLight.intensity = ps.sunI;
   hemiLight.color.setHex(ps.hs); hemiLight.groundColor.setHex(ps.hg); hemiLight.intensity = ps.hi;
   renderer.toneMappingExposure = ps.exp;
