@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kurir Kebaikan 3D V9 — FPP & 3 Mode Kamera • 32 Gang Resmi RT 05 / RW 02</title>
+<title>Kurir Kebaikan 3D V10 — Kampung RT 05 Arsitektur Jakarta • FPP / TPP / Drone</title>
 <meta name="description" content="Jelajah 3D Cel-Shaded bergaya diorama di atas Denah Resmi 32 Gang RT 05/RW 02 Rawa Buaya, Cengkareng, Jakarta Barat. Berpusat di Musholla Al-Muttaqin (#10 Gang Mushola).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -504,12 +504,13 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.04;
+renderer.toneMappingExposure = 0.88;
+renderer.setClearColor(0xAECAE0, 1);
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0xE8DFCE, 0.0044);
 
-const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.25, 340);
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.25, 650);
 camera.position.set(0, 1.68, 10.5);
 
 function toonMat(color, opts = {}) {
@@ -548,9 +549,29 @@ const skyDome = new THREE.Mesh(
 );
 scene.add(skyDome);
 
-const hemiLight = new THREE.HemisphereLight(0xC9E0F2, 0x7A6E5A, 0.78);
+// Procedural Warm Sky PMREM Environment Map (Natural Sky Bounce on Every Surface!)
+(() => {
+  const ec = document.createElement('canvas'); ec.width = 256; ec.height = 128;
+  const ex = ec.getContext('2d');
+  const gr = ex.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0.0, '#4E82AA');
+  gr.addColorStop(0.42, '#BDD6E8');
+  gr.addColorStop(0.52, '#F4E6CE');
+  gr.addColorStop(0.60, '#9B8F78');
+  gr.addColorStop(1.0, '#5B5948');
+  ex.fillStyle = gr; ex.fillRect(0, 0, 256, 128);
+  const et = new THREE.CanvasTexture(ec);
+  et.mapping = THREE.EquirectangularReflectionMapping;
+  et.encoding = THREE.sRGBEncoding;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  scene.environment = pmrem.fromEquirectangular(et).texture;
+  et.dispose(); pmrem.dispose();
+})();
+
+const hemiLight = new THREE.HemisphereLight(0xC9E0F2, 0x7A6E5A, 0.48);
 scene.add(hemiLight);
-const sunLight = new THREE.DirectionalLight(0xFFF0D2, 1.32);
+const sunLight = new THREE.DirectionalLight(0xFFECC8, 1.15);
 sunLight.position.set(48, 66, 42);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
@@ -881,31 +902,458 @@ const kavBase = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.14, 11.5), toonMat(
 kavBase.position.set(-19.5, 0.06, 8.5); kavBase.receiveShadow = true; scene.add(kavBase);
 
 // =========================================================================
-// INSTANCED KAMPUNG HOUSES INSIDE OFFICIAL RT 05 POLYGON + TREES + GRASS
+// V10 ABETO-GRADE JAKARTA KAMPUNG ARCHITECTURE (5 TYPES) + LIVING MICRO-PROPS
 // =========================================================================
-const wallCols = [0xEFE7D8, 0xE4D8C4, 0xD8DFD4, 0xE8D6C8, 0xDDD8CE, 0xE5DEC9].map(c => new THREE.Color(c));
-const roofCols = [0x9B4D36, 0x86402D, 0xA65C3E, 0x4F5D5A, 0x725848].map(c => new THREE.Color(c));
-const hCount = RT05.houses.length;
-const wallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), toonMat(0xFFFFFF, { map: makeHouseFacadeTex(), roughness: 0.9 }), hCount);
-const roofGeo = new THREE.ConeGeometry(0.78, 1, 4); roofGeo.rotateY(Math.PI / 4);
-const roofInst = new THREE.InstancedMesh(roofGeo, toonMat(0xFFFFFF, { rim: 0.14 }), hCount);
-wallInst.castShadow = true; wallInst.receiveShadow = true;
-roofInst.castShadow = true; roofInst.receiveShadow = true;
+function makeAOTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 18, 64, 64, 62);
+  g.addColorStop(0.0, 'rgba(26, 22, 16, 0.34)');
+  g.addColorStop(0.62, 'rgba(26, 22, 16, 0.16)');
+  g.addColorStop(1.0, 'rgba(26, 22, 16, 0.0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); return t;
+}
 
-const dummy = new THREE.Object3D();
+function makeClayTileTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 12; r++) {
+    const y = r * (256 / 12);
+    x.fillStyle = r % 2 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
+    x.fillRect(0, y, 256, 256 / 12);
+    x.fillStyle = 'rgba(30,15,10,0.22)';
+    x.fillRect(0, y + (256 / 12) - 2.5, 256, 2.5);
+    for (let k = 0; k < 12; k++) {
+      x.fillStyle = 'rgba(30,15,10,0.12)';
+      x.fillRect(k * (256 / 12) + (r % 2 ? 10 : 0), y, 2, 256 / 12);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
+function makeKampungFacade(variant) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 512, 512);
+  // Organic stucco plaster grain
+  for (let i = 0; i < 600; i++) {
+    x.fillStyle = i % 2 ? 'rgba(40,30,20,0.025)' : 'rgba(255,255,255,0.04)';
+    x.fillRect(Math.random()*512, Math.random()*512, 14, 10);
+  }
+  // Baked top eaves AO shadow + bottom ground AO shadow
+  const topAO = x.createLinearGradient(0, 0, 0, 58);
+  topAO.addColorStop(0, 'rgba(25,20,15,0.34)'); topAO.addColorStop(1, 'rgba(25,20,15,0)');
+  x.fillStyle = topAO; x.fillRect(0, 0, 512, 58);
+
+  // Stone/cement plinth skirt
+  x.fillStyle = '#928A7E'; x.fillRect(0, 444, 512, 68);
+  x.fillStyle = '#756E63'; x.fillRect(0, 438, 512, 8);
+  const botAO = x.createLinearGradient(0, 460, 0, 512);
+  botAO.addColorStop(0, 'rgba(20,16,12,0)'); botAO.addColorStop(1, 'rgba(20,16,12,0.32)');
+  x.fillStyle = botAO; x.fillRect(0, 460, 512, 52);
+
+  function drawWindow(wx, wy, ww, wh) {
+    x.fillStyle = 'rgba(25,20,15,0.22)'; x.fillRect(wx+4, wy+6, ww, wh);
+    x.fillStyle = '#4B3222'; x.fillRect(wx, wy, ww, wh);
+    const wg = x.createLinearGradient(wx, wy, wx, wy+wh);
+    wg.addColorStop(0, '#2B3E47'); wg.addColorStop(1, '#445C66');
+    x.fillStyle = wg; x.fillRect(wx+7, wy+7, ww-14, wh-14);
+    // Soft sky reflection diagonal
+    x.fillStyle = 'rgba(252,242,216,0.18)';
+    x.beginPath(); x.moveTo(wx+9, wy+9); x.lineTo(wx+ww*0.58, wy+9); x.lineTo(wx+9, wy+wh*0.62); x.closePath(); x.fill();
+    // Window crossbars & teralis
+    x.fillStyle = '#4B3222';
+    x.fillRect(wx + ww/2 - 3, wy+7, 6, wh-14);
+    x.fillRect(wx+7, wy + wh/2 - 3, ww-14, 6);
+    x.fillStyle = '#8A7B6A'; x.fillRect(wx-6, wy+wh-2, ww+12, 10);
+    // Ventilation roster above window
+    x.fillStyle = '#3E3832';
+    for (let k = 0; k < 4; k++) x.fillRect(wx + 8 + k * ((ww-20)/4), wy - 24, 12, 16);
+  }
+  function drawDoor(dx, dy, dw, dh) {
+    x.fillStyle = '#3F281A'; x.fillRect(dx-6, dy-6, dw+12, dh+6);
+    x.fillStyle = '#63412A'; x.fillRect(dx, dy, dw, dh);
+    x.fillStyle = '#785237';
+    x.fillRect(dx+12, dy+16, dw-24, dh*0.38);
+    x.fillRect(dx+12, dy+dh*0.48, dw-24, dh*0.40);
+    x.fillStyle = '#D9B45B'; x.beginPath(); x.arc(dx+dw-18, dy+dh*0.52, 5, 0, Math.PI*2); x.fill();
+    // Roster above door
+    x.fillStyle = '#3E3832';
+    for (let k = 0; k < 4; k++) x.fillRect(dx + 6 + k * 24, dy - 26, 16, 16);
+  }
+
+  if (variant === 0) {
+    // Rumah Teras Betawi (1 Lantai)
+    drawDoor(62, 238, 104, 206);
+    drawWindow(212, 212, 118, 134);
+    drawWindow(356, 212, 118, 134);
+    // Betawi lisplank accent trim near top
+    x.fillStyle = '#2A5B47'; x.fillRect(0, 14, 512, 18);
+  } else if (variant === 1) {
+    // Rumah 2 Lantai Kampung (Floor 1 + Floor 2 + AC Outdoor Unit)
+    drawDoor(54, 290, 88, 154);
+    drawWindow(184, 286, 126, 102);
+    drawWindow(348, 286, 116, 102);
+    // Floor divider slab band
+    x.fillStyle = '#8C8478'; x.fillRect(0, 232, 512, 16);
+    x.fillStyle = 'rgba(25,20,15,0.22)'; x.fillRect(0, 248, 512, 18);
+    // Upper floor windows
+    drawWindow(64, 78, 120, 106);
+    drawWindow(216, 78, 138, 106);
+    // AC Outdoor unit box on upper right wall
+    x.fillStyle = '#E4E0D6'; x.fillRect(392, 114, 82, 54);
+    x.strokeStyle = '#9A948A'; x.lineWidth = 3; x.strokeRect(392, 114, 82, 54);
+    x.fillStyle = '#585E60'; x.beginPath(); x.arc(424, 141, 18, 0, Math.PI*2); x.fill();
+  } else if (variant === 2) {
+    // Ruko / Toko Kecil Kampung (Rolling Door + Fascia)
+    x.fillStyle = '#2F4D42'; x.fillRect(0, 140, 512, 46);
+    x.fillStyle = '#E8DFCE'; x.fillRect(24, 152, 464, 22);
+    // Corrugated metal rolling door
+    x.fillStyle = '#7E878B'; x.fillRect(54, 206, 404, 238);
+    for (let ry = 214; ry < 440; ry += 12) {
+      x.fillStyle = 'rgba(30,36,40,0.22)'; x.fillRect(54, ry, 404, 3);
+      x.fillStyle = 'rgba(255,255,255,0.14)'; x.fillRect(54, ry+3, 404, 2);
+    }
+    x.fillStyle = '#4B5256'; x.fillRect(54, 424, 404, 20);
+    drawWindow(76, 36, 140, 80);
+    drawWindow(296, 36, 140, 80);
+  } else {
+    // Rumah Kontrakan Petak Rawa Buaya (2 pintu sejajar)
+    drawDoor(44, 246, 86, 198);
+    drawWindow(146, 232, 92, 118);
+    drawDoor(278, 246, 86, 198);
+    drawWindow(380, 232, 92, 118);
+  }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+
+// Create real pitched Gable Roof BufferGeometry (width=1, height=1, depth=1 centered at origin)
+function createGableRoofGeo() {
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.56, 0);
+  shape.lineTo(0.56, 0);
+  shape.lineTo(0, 1.0);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.12, bevelEnabled: false });
+  geo.translate(0, 0, -0.56);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const aoTex = makeAOTex();
+const aoMat = new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, opacity: 0.92 });
+const clayTileTex = makeClayTileTex();
+const gableGeo = createGableRoofGeo();
+const hipRoofGeo = new THREE.ConeGeometry(0.80, 1, 4); hipRoofGeo.rotateY(Math.PI / 4);
+
+const facadeMats = [0, 1, 2, 3].map(v => toonMat(0xFFFFFF, { map: makeKampungFacade(v), roughness: 0.9 }));
+const roofTileMat = toonMat(0xFFFFFF, { map: clayTileTex, roughness: 0.86 });
+const canopyMat = toonMat(0x475A57, { roughness: 0.62, metalness: 0.25 });
+const balconyRailMat = toonMat(0x2D3330, { roughness: 0.5, metalness: 0.4 });
+const pillarMat = toonMat(0xE8E0D0, { roughness: 0.88 });
+
+const wallCols = [0xEFE7D8, 0xE6DAC5, 0xDCE1D7, 0xEAD8CA, 0xE2DDD2, 0xE8E0CB].map(c => new THREE.Color(c));
+const roofCols = [0x9B4B34, 0x843D2B, 0xA85B3C, 0x515E5A, 0x735645].map(c => new THREE.Color(c));
+
+const buckets = [[], [], [], []];
 const colliders = [];
 RT05.houses.forEach((h, i) => {
   const [cx, cz, bw, bd, rot, bh] = h;
-  dummy.position.set(cx, bh / 2, cz); dummy.rotation.set(0, rot, 0); dummy.scale.set(bw, bh, bd);
-  dummy.updateMatrix(); wallInst.setMatrixAt(i, dummy.matrix); wallInst.setColorAt(i, wallCols[i % wallCols.length]);
-  const rh = Math.min(2.3, Math.max(1.2, Math.min(bw, bd) * 0.36));
-  dummy.position.set(cx, bh + rh / 2 - 0.05, cz); dummy.scale.set(bw * 1.1, rh, bd * 1.1);
-  dummy.updateMatrix(); roofInst.setMatrixAt(i, dummy.matrix); roofInst.setColorAt(i, roofCols[(i * 3) % roofCols.length]);
-  colliders.push({ x: cx, z: cz, r: Math.max(bw, bd) * 0.44 });
+  // Determine architectural type organically: 32% 2-story, 12% ruko, 22% kontrakan, 34% Betawi teras
+  let v = 0;
+  let actualH = bh;
+  if (i % 9 === 2) { v = 2; actualH = Math.max(4.4, bh * 1.15); }
+  else if (i % 3 === 1) { v = 1; actualH = Math.max(5.4, bh * 1.55); }
+  else if (i % 5 === 0 && Math.max(bw, bd) >= 4.2) { v = 3; actualH = Math.max(3.2, bh * 0.96); }
+  else { v = 0; actualH = Math.max(3.3, bh); }
+  buckets[v].push({ cx, cz, bw, bd, rot, bh: actualH, idx: i });
+  colliders.push({ x: cx, z: cz, r: Math.max(bw, bd) * 0.45 });
 });
-wallInst.instanceMatrix.needsUpdate = true; wallInst.instanceColor.needsUpdate = true;
-roofInst.instanceMatrix.needsUpdate = true; roofInst.instanceColor.needsUpdate = true;
-scene.add(wallInst, roofInst);
+
+const dummy = new THREE.Object3D();
+const hCount = RT05.houses.length;
+const gableHouses = [], hipHouses = [], canopyList = [], balconyList = [], aoList = [];
+
+buckets.forEach((arr, v) => {
+  if (!arr.length) return;
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), facadeMats[v], arr.length);
+  inst.castShadow = true; inst.receiveShadow = true;
+  arr.forEach((h, j) => {
+    dummy.position.set(h.cx, h.bh / 2, h.cz);
+    dummy.rotation.set(0, h.rot, 0);
+    dummy.scale.set(h.bw, h.bh, h.bd);
+    dummy.updateMatrix();
+    inst.setMatrixAt(j, dummy.matrix);
+    inst.setColorAt(j, wallCols[h.idx % wallCols.length]);
+    aoList.push({ x: h.cx, z: h.cz, sx: h.bw * 1.48, sz: h.bd * 1.48, rot: h.rot });
+    if (h.idx % 3 === 0) hipHouses.push(h); else gableHouses.push(h);
+    // Add front canopy on 1-story Betawi, Ruko & Kontrakan
+    if (v === 0 || v === 2 || v === 3) canopyList.push(h);
+    // Add 2nd-floor balcony + iron railing on 2-story houses
+    if (v === 1) balconyList.push(h);
+  });
+  inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true;
+  scene.add(inst);
+});
+
+// Gable Clay-Tile Roofs (majority of RT 05 houses!)
+if (gableHouses.length) {
+  const gRoofInst = new THREE.InstancedMesh(gableGeo, roofTileMat, gableHouses.length);
+  gRoofInst.castShadow = true; gRoofInst.receiveShadow = true;
+  gableHouses.forEach((h, j) => {
+    const rh = Math.min(2.1, Math.max(1.25, Math.min(h.bw, h.bd) * 0.34));
+    dummy.position.set(h.cx, h.bh - 0.04, h.cz);
+    dummy.rotation.set(0, h.rot, 0);
+    dummy.scale.set(h.bw, rh, h.bd);
+    dummy.updateMatrix();
+    gRoofInst.setMatrixAt(j, dummy.matrix);
+    gRoofInst.setColorAt(j, roofCols[(h.idx * 3) % roofCols.length]);
+  });
+  gRoofInst.instanceMatrix.needsUpdate = true; gRoofInst.instanceColor.needsUpdate = true;
+  scene.add(gRoofInst);
+}
+
+// Hipped Limasan Roofs (variety!)
+if (hipHouses.length) {
+  const hRoofInst = new THREE.InstancedMesh(hipRoofGeo, roofTileMat, hipHouses.length);
+  hRoofInst.castShadow = true; hRoofInst.receiveShadow = true;
+  hipHouses.forEach((h, j) => {
+    const rh = Math.min(2.2, Math.max(1.2, Math.min(h.bw, h.bd) * 0.36));
+    dummy.position.set(h.cx, h.bh + rh / 2 - 0.05, h.cz);
+    dummy.rotation.set(0, h.rot, 0);
+    dummy.scale.set(h.bw * 1.12, rh, h.bd * 1.12);
+    dummy.updateMatrix();
+    hRoofInst.setMatrixAt(j, dummy.matrix);
+    hRoofInst.setColorAt(j, roofCols[(h.idx * 5) % roofCols.length]);
+  });
+  hRoofInst.instanceMatrix.needsUpdate = true; hRoofInst.instanceColor.needsUpdate = true;
+  scene.add(hRoofInst);
+}
+
+// Spandek Front Porch Canopies + Veranda Pillars
+if (canopyList.length) {
+  const canInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.09, 1), canopyMat, canopyList.length);
+  const pilInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.07, 1, 6), pillarMat, canopyList.length * 2);
+  canInst.castShadow = true;
+  const canCols = [0x3F5A52, 0x7A4738, 0x4E5B66, 0x5B664E].map(c => new THREE.Color(c));
+  canopyList.forEach((h, j) => {
+    const offZ = h.bd * 0.5 + 0.52;
+    const sn = Math.sin(h.rot), cs = Math.cos(h.rot);
+    const px = h.cx + sn * offZ, pz = h.cz + cs * offZ;
+    const cy = Math.min(2.75, h.bh * 0.72);
+    dummy.position.set(px, cy, pz);
+    dummy.rotation.set(0, h.rot, 0);
+    dummy.rotateX(0.18);
+    dummy.scale.set(h.bw * 0.92, 1, 1.12);
+    dummy.updateMatrix();
+    canInst.setMatrixAt(j, dummy.matrix);
+    canInst.setColorAt(j, canCols[h.idx % canCols.length]);
+    [-0.4, 0.4].forEach((side, k) => {
+      const lx = h.cx + sn * (offZ + 0.36) + cs * (h.bw * side);
+      const lz = h.cz + cs * (offZ + 0.36) - sn * (h.bw * side);
+      dummy.position.set(lx, (cy - 0.1) / 2, lz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, cy - 0.1, 1);
+      dummy.updateMatrix();
+      pilInst.setMatrixAt(j * 2 + k, dummy.matrix);
+    });
+  });
+  canInst.instanceMatrix.needsUpdate = true; canInst.instanceColor.needsUpdate = true;
+  pilInst.instanceMatrix.needsUpdate = true;
+  scene.add(canInst, pilInst);
+}
+
+// 2nd-Floor Overhanging Balconies + Iron Railings
+if (balconyList.length) {
+  const bSlab = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.16, 1), pillarMat, balconyList.length);
+  const bRail = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.65, 0.08), balconyRailMat, balconyList.length);
+  bSlab.castShadow = true;
+  balconyList.forEach((h, j) => {
+    const sn = Math.sin(h.rot), cs = Math.cos(h.rot);
+    const by = h.bh * 0.52;
+    const offZ = h.bd * 0.5 + 0.42;
+    dummy.position.set(h.cx + sn * offZ, by, h.cz + cs * offZ);
+    dummy.rotation.set(0, h.rot, 0);
+    dummy.scale.set(h.bw * 0.94, 1, 0.92);
+    dummy.updateMatrix();
+    bSlab.setMatrixAt(j, dummy.matrix);
+    dummy.position.set(h.cx + sn * (offZ + 0.42), by + 0.42, h.cz + cs * (offZ + 0.42));
+    dummy.scale.set(h.bw * 0.94, 1, 1);
+    dummy.updateMatrix();
+    bRail.setMatrixAt(j, dummy.matrix);
+  });
+  bSlab.instanceMatrix.needsUpdate = true; bRail.instanceMatrix.needsUpdate = true;
+  scene.add(bSlab, bRail);
+}
+
+// Grounded Contact-AO Shadows Under Every House
+const aoGeo = new THREE.PlaneGeometry(1, 1); aoGeo.rotateX(-Math.PI / 2);
+const aoInst = new THREE.InstancedMesh(aoGeo, aoMat, aoList.length);
+aoList.forEach((a, j) => {
+  dummy.position.set(a.x, 0.035, a.z);
+  dummy.rotation.set(0, a.rot, 0);
+  dummy.scale.set(a.sx, 1, a.sz);
+  dummy.updateMatrix();
+  aoInst.setMatrixAt(j, dummy.matrix);
+});
+aoInst.instanceMatrix.needsUpdate = true;
+scene.add(aoInst);
+
+// =========================================================================
+// ICONIC RT 05 STREET DRESSING: GAPURA, TIANG & KABEL LISTRIK, MOTOR, GEROBAK, POS RONDA
+// =========================================================================
+// 1. Gapura Selamat Datang #10 Gang Mushola (Framing Musholla Al-Muttaqin in FPP!)
+(() => {
+  const gp = new THREE.Group();
+  const pMat = toonMat(0x1E5641, { roughness: 0.78 });
+  const trimMat = toonMat(0xCFA146, { roughness: 0.45, metalness: 0.35 });
+  const baseMat = toonMat(0xEDE6D8, { roughness: 0.88 });
+  [-2.55, 2.55].forEach(px => {
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.1, 0.86), baseMat);
+    plinth.position.set(px, 0.55, 0); plinth.castShadow = true; gp.add(plinth);
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.62, 3.8, 0.62), pMat);
+    col.position.set(px, 2.5, 0); col.castShadow = true; gp.add(col);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.54, 0.55, 4), trimMat);
+    cap.rotation.y = Math.PI / 4; cap.position.set(px, 4.65, 0); gp.add(cap);
+  });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.88, 0.48), pMat);
+  beam.position.set(0, 4.15, 0); beam.castShadow = true; gp.add(beam);
+  const goldStrip = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.11, 0.54), trimMat);
+  goldStrip.position.set(0, 3.66, 0); gp.add(goldStrip);
+  const gSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.2, 0.74),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('RT 05 / RW 02 RAWA BUAYA', '#10 GANG MUSHOLA • MUSHOLLA AL-MUTTAQIN', '#174A37', '#E2B857') })
+  );
+  gSign.position.set(0, 4.16, 0.28); gp.add(gSign);
+  const gSignBack = gSign.clone(); gSignBack.rotation.y = Math.PI; gSignBack.position.z = -0.28; gp.add(gSignBack);
+  gp.position.set(0, 0, 8.8);
+  scene.add(gp);
+})();
+
+// 2. Concrete Utility Poles + Hanging Catenary Power Cables Along Main RT 05 Gangs
+(() => {
+  const polePts = [
+    [-4.8, 10.5], [-4.8, -12], [-4.8, -36], [-4.8, -64], [-4.8, -94],
+    [16, 10.5], [38, 10.5], [60, 10.5], [60, -18], [60, -48], [26, 32], [58, 34]
+  ];
+  const pMat = toonMat(0x9A958C, { roughness: 0.92 });
+  const armMat = toonMat(0x454A48, { roughness: 0.65, metalness: 0.4 });
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xFFF0C2 });
+  polePts.forEach(([x, z]) => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 7.6, 8), pMat);
+    p.position.set(x, 3.8, z); p.castShadow = true; scene.add(p);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.08), armMat);
+    arm.position.set(x, 7.1, z); scene.add(arm);
+    const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.95), armMat);
+    lArm.position.set(x, 6.2, z + 0.42); scene.add(lArm);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), bulbMat);
+    b.position.set(x, 6.1, z + 0.85); scene.add(b);
+    lampGlows.push(bulbMat);
+  });
+  // Catenary sagging power lines between consecutive poles
+  const links = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[8,9],[5,10],[10,11]];
+  const wireMat = new THREE.LineBasicMaterial({ color: 0x222625, transparent: true, opacity: 0.72 });
+  links.forEach(([a, b]) => {
+    const p1 = polePts[a], p2 = polePts[b];
+    [-0.4, 0.4].forEach(off => {
+      const pts = [];
+      for (let t = 0; t <= 12; t++) {
+        const u = t / 12;
+        const sag = Math.sin(u * Math.PI) * 0.68;
+        pts.push(new THREE.Vector3(p1[0] + (p2[0]-p1[0])*u + off, 7.05 - sag, p1[1] + (p2[1]-p1[1])*u));
+      }
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireMat));
+    });
+  });
+})();
+
+// 3. Stylized Indonesian Motor Matic (Scooters) Parked Along RT 05 Gangs
+function createScooter(x, z, rot, bodyHex) {
+  const g = new THREE.Group();
+  const bodyM = toonMat(bodyHex, { roughness: 0.36, metalness: 0.25 });
+  const darkM = toonMat(0x232625, { roughness: 0.8 });
+  const seatM = toonMat(0x2F2A26, { roughness: 0.85 });
+  const wheelGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.14, 12); wheelGeo.rotateZ(Math.PI / 2);
+  [-0.52, 0.52].forEach(wz => {
+    const w = new THREE.Mesh(wheelGeo, darkM); w.position.set(0, 0.24, wz); w.castShadow = true; g.add(w);
+  });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 1.15), darkM); deck.position.set(0, 0.34, 0); g.add(deck);
+  const rear = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.72), bodyM); rear.position.set(0, 0.56, -0.22); rear.castShadow = true; g.add(rear);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.14, 0.66), seatM); seat.position.set(0, 0.78, -0.22); g.add(seat);
+  const shield = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.68, 0.24), bodyM); shield.position.set(0, 0.68, 0.42); shield.rotation.x = -0.18; shield.castShadow = true; g.add(shield);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.68, 6), darkM); bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.04, 0.36); g.add(bar);
+  const hl = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.14, 0.06), new THREE.MeshBasicMaterial({ color: 0xFFF5D4 })); hl.position.set(0, 0.86, 0.54); g.add(hl);
+  const ao = new THREE.Mesh(aoGeo, aoMat); ao.scale.set(1.2, 1, 1.8); ao.position.y = 0.04; g.add(ao);
+  g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
+}
+[
+  [-6.8, 4.2, 0.4, 0x9E2B25], [-7.6, 5.4, 0.3, 0x2B4C6F], [7.2, 4.8, -0.6, 0xEAE4D6],
+  [21.5, 11.2, 1.4, 0x265947], [46.5, 13.8, -1.2, 0xB85D34], [54.2, 24.5, 0.8, 0x333A3F],
+  [28.0, -18.5, 0.2, 0x8F352E], [11.5, -42.0, -0.4, 0x3D5A6B]
+].forEach(([x, z, r, c]) => createScooter(x, z, r, c));
+
+// 4. Gerobak Bakso Kayu & Etalase Kaca at #25 Gang Bakso + Pos Ronda RT 05
+(() => {
+  const bLM = RT05.landmarks.find(l => l.id === 'bakso');
+  if (bLM) {
+    const gr = new THREE.Group();
+    const wood = toonMat(0x7C4E2E, { roughness: 0.85 });
+    const blue = toonMat(0x2F5D7A, { roughness: 0.78 });
+    const glass = toonMat(0xB8DCE6, { roughness: 0.2, transparent: true, opacity: 0.65 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.86, 0.82), blue); base.position.y = 0.72; base.castShadow = true; gr.add(base);
+    const caseG = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.68, 0.74), glass); caseG.position.y = 1.46; gr.add(caseG);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.10, 0.96), wood); roof.position.y = 1.84; gr.add(roof);
+    const wh = new THREE.CylinderGeometry(0.32, 0.32, 0.08, 12); wh.rotateZ(Math.PI / 2);
+    [-0.88, 0.88].forEach(wx => { const w = new THREE.Mesh(wh, toonMat(0x252826)); w.position.set(wx, 0.32, 0); gr.add(w); });
+    gr.position.set(bLM.x - 1.8, 0, bLM.z + 2.4); gr.rotation.y = 0.35; scene.add(gr);
+  }
+  // Pos Ronda RT 05 + Bench near Musholla corner
+  const pr = new THREE.Group();
+  const wM = toonMat(0x7A4F30, { roughness: 0.88 });
+  const rM = toonMat(0x8C422E, { roughness: 0.85 });
+  const fl = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.42, 2.4), wM); fl.position.y = 0.21; fl.castShadow = true; pr.add(fl);
+  [[-1.2,-1.0],[1.2,-1.0],[-1.2,1.0],[1.2,1.0]].forEach(([px,pz]) => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.2, 6), wM); p.position.set(px, 1.4, pz); p.castShadow = true; pr.add(p);
+  });
+  const rf = new THREE.Mesh(new THREE.ConeGeometry(2.2, 0.95, 4), rM); rf.rotation.y = Math.PI/4; rf.position.y = 2.95; rf.castShadow = true; pr.add(rf);
+  const kent = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.62, 8), toonMat(0xC29A52)); kent.position.set(1.2, 1.85, 1.05); pr.add(kent);
+  pr.position.set(11.5, 0, 8.8); pr.rotation.y = -0.35; scene.add(pr);
+})();
+
+// 5. Terracotta Potted Plants & Street Planters Framing #10 Gang Mushola Plaza
+(() => {
+  const potPts = [
+    [-4.2, 10.6], [4.2, 10.6], [-7.5, 1.5], [7.5, 1.5], [-7.5, -6.5], [7.5, -6.5],
+    [-4.2, 6.8], [4.2, 6.8], [-2.8, 12.2], [2.8, 12.2]
+  ];
+  const potM = toonMat(0xB56343, { roughness: 0.86 });
+  const leafM = toonMat(0x3D6A3B, { roughness: 0.9 });
+  potPts.forEach(([x, z]) => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.20, 0.44, 10), potM);
+    p.position.set(x, 0.22, z); p.castShadow = true; scene.add(p);
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 1), leafM);
+    b.position.set(x, 0.62, z); b.castShadow = true; scene.add(b);
+  });
+})();
+
+// 6. Floating Golden Morning Sun-Dust Motes Around Musholla Plaza
+const sunMotes = (() => {
+  const cnt = 90, pos = new Float32Array(cnt * 3);
+  for (let i = 0; i < cnt; i++) {
+    pos[i*3]   = (Math.random() - 0.5) * 34;
+    pos[i*3+1] = 0.8 + Math.random() * 5.2;
+    pos[i*3+2] = (Math.random() - 0.5) * 34;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xFFF3C8, size: 0.09, transparent: true, opacity: 0.55 }));
+  scene.add(pts);
+  return pts;
+})();
 
 // Stylized Multi-Puff Trees
 function createTree(x, z, sc = 1.0, idx = 0) {
@@ -1031,7 +1479,7 @@ function createCourierAvatar(opts = {}) {
 }
 
 const player = createCourierAvatar({ head: STATE.head, tunic: STATE.tunicColor, bag: STATE.bagColor });
-player.position.set(0, 0, 9.2);
+player.position.set(0, 0, 12.8);
 scene.add(player);
 
 const compassArrow = new THREE.Group();
@@ -1039,7 +1487,7 @@ const aCone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.58, 8), toonMat(0xF6
 aCone.rotation.x = Math.PI / 2; compassArrow.add(aCone); scene.add(compassArrow);
 
 const questBeacon = new THREE.Mesh(
-  new THREE.CylinderGeometry(1.1, 1.3, 18, 20, 1, true),
+  new THREE.CylinderGeometry(0.32, 0.55, 14, 16, 1, true),
   new THREE.MeshBasicMaterial({ color: 0xF6C84C, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })
 );
 questBeacon.position.y = 9; scene.add(questBeacon);
@@ -1317,9 +1765,9 @@ function switchTpTab(tab) {
 }
 function teleportXY(x, z, label) {
   const tx = (Math.abs(x) < 1 && Math.abs(z) < 7) ? 0 : x;
-  const tz = (Math.abs(x) < 1 && Math.abs(z) < 7) ? 9.2 : z;
+  const tz = (Math.abs(x) < 1 && Math.abs(z) < 7) ? 12.8 : z;
   player.position.set(tx, 0, tz);
-  if (tx === 0 && tz === 9.2) camYaw = 0;
+  if (tx === 0 && tz === 12.8) camYaw = 0;
   camTarget.set(tx, 1.75, tz);
   if (camMode === 'fpp') {
     camera.position.set(tx, 1.66, tz);
@@ -1479,6 +1927,8 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05), el = clock.elapsedTime;
   waterUniforms.uTime.value = el; grassUniforms.uTime.value = el;
+  skyDome.position.set(camera.position.x, 0, camera.position.z);
+  sunMotes.position.y = Math.sin(el * 0.7) * 0.22; sunMotes.rotation.y = el * 0.025;
   clouds.forEach(c => { c.mesh.position.x += c.speed * dt; if (c.mesh.position.x > 180) c.mesh.position.x = -120; });
   krlTrain.position.x += 13.5 * dt; if (krlTrain.position.x > 180) krlTrain.position.x = -140;
 
