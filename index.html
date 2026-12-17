@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kurir Kebaikan 3D — Musholla Al-Muttaqin RW 02 Rawa Buaya</title>
+<title>Kurir Kebaikan 3D V7 — Musholla Al-Muttaqin RW 02 Rawa Buaya (Studio GLB)</title>
 <meta name="description" content="Jelajah 3D Cel-Shaded bergaya diorama di peta nyata RW 02 Rawa Buaya, Cengkareng, Jakarta Barat. Antar paket kebaikan, hias kavling, mancing di Kali Mookervaart, dan main bareng online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <style>
   :root {
@@ -399,6 +400,7 @@
     <div class="drawer-title">👕 Gaya Kurir Kebaikan</div>
     <button class="drawer-close" onclick="closeDrawers()">✕</button>
   </div>
+  <div id="glb-badge" style="font-size:11px; font-weight:700; color:var(--emerald); margin-bottom:8px;">✨ Mode Cel-Shaded Diorama</div>
   <div style="font-size:11.5px; font-weight:700; color:var(--ink-soft);">Gaya Kepala</div>
   <div class="char-pick" style="margin:6px 0 12px;">
     <button class="char-opt" id="w-peci" onclick="setAvatarHead('peci')">👦 Peci Kurir</button>
@@ -527,12 +529,32 @@ function makeToonGradient() {
 }
 const TOON_GRAD = makeToonGradient();
 
+function applyRimLight(mat, rimStrength = 0.28) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uRimColor = { value: new THREE.Color(0xFFF3C4) };
+    shader.uniforms.uRimStrength = { value: rimStrength };
+    shader.fragmentShader = 'uniform vec3 uRimColor;\nuniform float uRimStrength;\n' + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      `float rimF = 1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0);
+       gl_FragColor.rgb += uRimColor * pow(rimF, 2.8) * uRimStrength;
+       #include <dithering_fragment>`
+    );
+  };
+  return mat;
+}
+
 function toonMat(color, opts = {}) {
-  return new THREE.MeshToonMaterial({
+  const rim = opts.rim !== undefined ? opts.rim : 0.22;
+  const cleanOpts = { ...opts };
+  delete cleanOpts.rim;
+  const m = new THREE.MeshToonMaterial({
     color,
     gradientMap: TOON_GRAD,
-    ...opts
+    ...cleanOpts
   });
+  if (rim > 0 && !cleanOpts.map) applyRimLight(m, rim);
+  return m;
 }
 
 // Custom GLSL Painterly Sky Dome
@@ -810,20 +832,22 @@ plazaMesh.position.set(0, 0.08, -1.5);
 plazaMesh.receiveShadow = true;
 mushollaGroup.add(plazaMesh);
 
+const mushollaFallback = new THREE.Group();
+mushollaGroup.add(mushollaFallback);
 // Stepped base plinth
 const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.45, 9.6), toonMat(0xDFD3BE));
 basePlinth.position.set(0, 0.35, -4.6); basePlinth.receiveShadow = true; basePlinth.castShadow = true;
-mushollaGroup.add(basePlinth);
+mushollaFallback.add(basePlinth);
 
 // Main Cream Stucco Sanctuary
 const mainWall = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.1, 7.2), toonMat(0xFAF3E3));
 mainWall.position.set(0, 2.6, -5.3); mainWall.castShadow = true; mainWall.receiveShadow = true;
-mushollaGroup.add(mainWall);
+mushollaFallback.add(mainWall);
 
 // Emerald Trim Band
 const trimBand = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.36, 7.4), toonMat(0x1B7F5C));
 trimBand.position.set(0, 4.55, -5.3);
-mushollaGroup.add(trimBand);
+mushollaFallback.add(trimBand);
 
 // Serambi (Veranda) Columns & Arched Header
 const colMat = toonMat(0xF5EBD6);
@@ -831,31 +855,31 @@ const colAccent = toonMat(0x1B7F5C);
 for (let cx of [-4.4, -1.6, 1.6, 4.4]) {
   const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 3.6, 12), colMat);
   col.position.set(cx, 2.35, -0.35); col.castShadow = true;
-  mushollaGroup.add(col);
+  mushollaFallback.add(col);
   const cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.25, 0.62), colAccent);
   cap.position.set(cx, 4.18, -0.35);
-  mushollaGroup.add(cap);
+  mushollaFallback.add(cap);
 }
 const serambiBeam = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.45, 0.6), colAccent);
 serambiBeam.position.set(0, 4.42, -0.35); serambiBeam.castShadow = true;
-mushollaGroup.add(serambiBeam);
+mushollaFallback.add(serambiBeam);
 
 // Carved Teak Double Doors & Warm Arched Windows
 const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.75, 0.28), toonMat(0x6D452B));
 doorFrame.position.set(0, 1.95, -1.68);
-mushollaGroup.add(doorFrame);
+mushollaFallback.add(doorFrame);
 const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.45, 0.32), toonMat(0x8D5B3A));
 doorLeaf.position.set(0, 1.85, -1.67);
-mushollaGroup.add(doorLeaf);
+mushollaFallback.add(doorLeaf);
 
 for (let wx of [-3.1, 3.1]) {
   const wf = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.8, 0.22), toonMat(0x1B7F5C));
   wf.position.set(wx, 2.45, -1.68);
-  mushollaGroup.add(wf);
+  mushollaFallback.add(wf);
   const glassMat = new THREE.MeshBasicMaterial({ color: 0xFFEBB3 });
   const wg = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.48, 0.26), glassMat);
   wg.position.set(wx, 2.45, -1.67);
-  mushollaGroup.add(wg);
+  mushollaFallback.add(wg);
   glowWindows.push(glassMat);
 }
 
@@ -863,24 +887,24 @@ for (let wx of [-3.1, 3.1]) {
 const roofLower = new THREE.Mesh(new THREE.ConeGeometry(7.9, 2.1, 4), toonMat(0x1C7C59));
 roofLower.rotation.y = Math.PI / 4;
 roofLower.position.set(0, 5.65, -3.9); roofLower.castShadow = true;
-mushollaGroup.add(roofLower);
+mushollaFallback.add(roofLower);
 
 const roofUpper = new THREE.Mesh(new THREE.ConeGeometry(4.8, 1.9, 4), toonMat(0x145E43));
 roofUpper.rotation.y = Math.PI / 4;
 roofUpper.position.set(0, 7.2, -4.3); roofUpper.castShadow = true;
-mushollaGroup.add(roofUpper);
+mushollaFallback.add(roofUpper);
 
 const domeBase = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 0.55, 16), toonMat(0xFAF3E3));
 domeBase.position.set(0, 8.2, -4.3);
-mushollaGroup.add(domeBase);
+mushollaFallback.add(domeBase);
 
 const domeGold = new THREE.Mesh(new THREE.SphereGeometry(1.25, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.65), toonMat(0xE9A83B));
 domeGold.position.set(0, 8.4, -4.3); domeGold.castShadow = true;
-mushollaGroup.add(domeGold);
+mushollaFallback.add(domeGold);
 
 const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.9, 8), toonMat(0xF6C84C));
 finial.position.set(0, 9.8, -4.3);
-mushollaGroup.add(finial);
+mushollaFallback.add(finial);
 
 // Crisp Musholla Signboard (Canvas Texture)
 function makeSignTexture(line1, line2, bg = '#145E43', border = '#E9A83B') {
@@ -898,10 +922,10 @@ function makeSignTexture(line1, line2, bg = '#145E43', border = '#E9A83B') {
   return t;
 }
 const mushollaSign = new THREE.Mesh(
-  new THREE.BoxGeometry(5.6, 1.15, 0.18),
+  new THREE.BoxGeometry(4.6, 0.88, 0.16),
   new THREE.MeshBasicMaterial({ map: makeSignTexture('MUSHOLLA AL-MUTTAQIN', 'JL. H. DJAIRI • RT 05 / RW 02') })
 );
-mushollaSign.position.set(0, 4.52, 0.42);
+mushollaSign.position.set(0, 4.18, 0.72);
 mushollaGroup.add(mushollaSign);
 
 // DKI Jakarta Green Street Sign (Jl. Haji Djairi)
@@ -923,7 +947,7 @@ for (let [lx, lz] of [[-7.2, 5.6], [-7.2, -7.8], [7.2, -7.8], [4.2, 6.2]]) {
   mushollaGroup.add(pole);
   const cap = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.24, 6), toonMat(0x1F352C));
   cap.position.set(lx, 2.95, lz);
-  mushollaGroup.add(cap);
+  mushollaFallback.add(cap);
   const bulbMat = new THREE.MeshBasicMaterial({ color: 0xFFF0B3 });
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), bulbMat);
   bulb.position.set(lx, 2.72, lz);
@@ -1260,6 +1284,206 @@ const beaconRing = new THREE.Mesh(
 beaconRing.rotation.x = -Math.PI / 2; beaconRing.position.y = 0.14;
 scene.add(beaconRing);
 
+
+// =========================================================================
+// 8B. STUDIO GLB PIPELINE (RIGGED AL QOSAM, ZAHRA & SCULPTED MUSHOLLA V7)
+// =========================================================================
+const GLB_STATE = {
+  mushollaLoaded: false,
+  alqosamReady: false,
+  zahraReady: false,
+  playerRig: null,       // active rigged GLB attached to player
+  playerRigs: {},        // { peci: {...}, hijab: {...} }
+  mixers: [],
+  npcRigs: []
+};
+
+function upgradeGlbToCelShaded(root, isCharacter = false) {
+  const namedMats = {};
+  root.traverse(obj => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    const orig = obj.material;
+    const convertOne = (m) => {
+      if (!m) return toonMat(0xFFFFFF);
+      const col = m.color ? m.color.clone() : new THREE.Color(0xFFFFFF);
+      const isGlow = (m.name || '').includes('Window_Glow');
+      if (isGlow) {
+        const gm = new THREE.MeshBasicMaterial({ color: col });
+        glowWindows.push(gm);
+        return gm;
+      }
+      const tm = new THREE.MeshToonMaterial({
+        color: col,
+        gradientMap: TOON_GRAD,
+        skinning: !!obj.isSkinnedMesh,
+        morphTargets: !!(obj.morphTargetInfluences && obj.morphTargetInfluences.length > 0),
+        side: m.side || THREE.FrontSide
+      });
+      if (isCharacter && (m.name || '') === 'Mat_Garment') tm.color.multiplyScalar(0.92);
+      applyRimLight(tm, isCharacter ? 0.14 : 0.18);
+      if (m.name) namedMats[m.name] = tm;
+      return tm;
+    };
+    obj.material = Array.isArray(orig) ? orig.map(convertOne) : convertOne(orig);
+  });
+  return namedMats;
+}
+
+function attachRigToAvatar(targetRoot, gltf, scale = 1.62, isPlayer = false) {
+  const model = gltf.scene;
+  model.scale.setScalar(scale);
+  const mats = upgradeGlbToCelShaded(model, true);
+
+  // Locate canonical 22-joint bones & morph meshes
+  const bones = {};
+  let morphMesh = null;
+  model.traverse(o => {
+    if (o.isBone) bones[o.name] = o;
+    if (o.isMesh && o.morphTargetDictionary) morphMesh = o;
+  });
+
+  // Attach stylized courier satchel onto chest bone!
+  const satchel = new THREE.Group();
+  const sBagMat = toonMat(isPlayer ? STATE.bagColor : '#E9A83B', { rim: 0.25 });
+  const sBody = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.12), sBagMat);
+  sBody.position.set(0, -0.02, -0.18); sBody.castShadow = true;
+  const sFlap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.13), toonMat(0xF6C84C, { rim: 0.2 }));
+  sFlap.position.set(0, 0.06, -0.18);
+  satchel.add(sBody, sFlap);
+  if (bones.chest) bones.chest.add(satchel); else model.add(satchel);
+
+  // Setup AnimationMixer for Salam_Wave_and_LipSync_Demo clip
+  const mixer = new THREE.AnimationMixer(model);
+  let waveAction = null;
+  if (gltf.animations && gltf.animations.length > 0) {
+    waveAction = mixer.clipAction(gltf.animations[0]);
+    waveAction.setLoop(THREE.LoopOnce);
+    waveAction.clampWhenFinished = false;
+  }
+  GLB_STATE.mixers.push(mixer);
+
+  // Relax A-pose arms naturally to sides before capturing base rotations
+  if (bones.upper_arm_L) bones.upper_arm_L.rotation.z -= 0.32;
+  if (bones.upper_arm_R) bones.upper_arm_R.rotation.z += 0.32;
+  // Capture base bone rotations for procedural walk overlay
+  const baseRot = {};
+  ['thigh_L','thigh_R','shin_L','shin_R','upper_arm_L','upper_arm_R','forearm_L','forearm_R','spine_01','head'].forEach(bn => {
+    if (bones[bn]) baseRot[bn] = bones[bn].rotation.clone();
+  });
+
+  return { model, bones, baseRot, morphMesh, mats, sBagMat, mixer, waveAction, wavePlaying: false };
+}
+
+function syncPlayerGlbVisibility() {
+  const want = STATE.head === 'hijab' ? 'hijab' : 'peci';
+  const rig = GLB_STATE.playerRigs[want];
+  if (rig) {
+    player.userData.bodyRig.visible = false;
+    Object.entries(GLB_STATE.playerRigs).forEach(([k, r]) => { r.model.visible = (k === want); });
+    GLB_STATE.playerRig = rig;
+    // Sync selected tunic & bag colors
+    if (rig.mats.Mat_Primary) rig.mats.Mat_Primary.color.set(STATE.tunicColor);
+    if (rig.sBagMat) rig.sBagMat.color.set(STATE.bagColor);
+  }
+}
+
+function loadStudioGLBs() {
+  if (typeof THREE.GLTFLoader === 'undefined') return;
+  const loader = new THREE.GLTFLoader();
+
+  // 1. Sculpted Musholla Al-Muttaqin V7 GLB
+  loader.load('./musholla_al_muttaqin_v7.glb', (gltf) => {
+    upgradeGlbToCelShaded(gltf.scene, false);
+    mushollaGroup.add(gltf.scene);
+    mushollaFallback.visible = false;
+    GLB_STATE.mushollaLoaded = true;
+    const badge = document.getElementById('glb-badge');
+    if (badge) badge.textContent = '✨ Studio 3D GLB Aktif (Musholla & Rig Karakter)';
+  }, undefined, () => { /* Graceful offline fallback */ });
+
+  // 2. Rigged Al Qosam (Peci Kurir)
+  loader.load('./MAM_CHR_ALQOSAM_RIGGED_V1.glb', (gltf) => {
+    const rig = attachRigToAvatar(player, gltf, 1.62, true);
+    player.add(rig.model);
+    GLB_STATE.playerRigs.peci = rig;
+    GLB_STATE.alqosamReady = true;
+    syncPlayerGlbVisibility();
+  }, undefined, () => {});
+
+  // 3. Rigged Zahra (Hijab Kurir)
+  loader.load('./MAM_CHR_ZAHRA_RIGGED_V1.glb', (gltf) => {
+    const rig = attachRigToAvatar(player, gltf, 1.62, true);
+    player.add(rig.model);
+    GLB_STATE.playerRigs.hijab = rig;
+    GLB_STATE.zahraReady = true;
+    syncPlayerGlbVisibility();
+  }, undefined, () => {});
+
+  // 4. Also upgrade Al Qosam & Kak Zahra NPCs in front of Musholla
+  loader.load('./MAM_CHR_ALQOSAM_RIGGED_V1.glb', (gltf) => {
+    const npc = npcs.find(n => n.name === 'Al Qosam');
+    if (npc) {
+      const rig = attachRigToAvatar(npc.mesh, gltf, 1.58, false);
+      npc.mesh.add(rig.model);
+      npc.mesh.userData.bodyRig.visible = false;
+      GLB_STATE.npcRigs.push({ npc, rig });
+    }
+  }, undefined, () => {});
+
+  loader.load('./MAM_CHR_ZAHRA_RIGGED_V1.glb', (gltf) => {
+    const npc = npcs.find(n => n.name === 'Kak Zahra');
+    if (npc) {
+      const rig = attachRigToAvatar(npc.mesh, gltf, 1.54, false);
+      npc.mesh.add(rig.model);
+      npc.mesh.userData.bodyRig.visible = false;
+      GLB_STATE.npcRigs.push({ npc, rig });
+    }
+  }, undefined, () => {});
+}
+loadStudioGLBs();
+
+// 3D Celebratory Confetti Burst Pool (on Delivery Complete!)
+const confettiPool = [];
+const confCols = [0xF6C84C, 0x1B7F5C, 0xE46F50, 0x5CC8C2, 0xFFFDF8];
+for (let i = 0; i < 36; i++) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 0.16, 0.04),
+    new THREE.MeshBasicMaterial({ color: confCols[i % confCols.length] })
+  );
+  m.visible = false;
+  scene.add(m);
+  confettiPool.push({ mesh: m, life: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0 });
+}
+function burstConfetti(x, z) {
+  confettiPool.forEach(c => {
+    c.mesh.position.set(x, 1.6, z);
+    c.mesh.visible = true;
+    c.life = 1.6 + Math.random() * 0.6;
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 2.2 + Math.random() * 4.2;
+    c.vx = Math.cos(ang) * spd;
+    c.vy = 5.5 + Math.random() * 4.5;
+    c.vz = Math.sin(ang) * spd;
+    c.rx = (Math.random() - 0.5) * 10;
+    c.ry = (Math.random() - 0.5) * 10;
+  });
+}
+
+// Animated Fishing Bobber at Kali Mookervaart
+const bobberGroup = new THREE.Group();
+const bobberBall = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), toonMat(0xE46F50, { rim: 0.2 }));
+const bobberRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.24, 0.34, 20),
+  new THREE.MeshBasicMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+);
+bobberRing.rotation.x = -Math.PI / 2;
+bobberGroup.add(bobberBall, bobberRing);
+bobberGroup.position.set(7.5, 0.22, -78.8);
+bobberGroup.visible = false;
+scene.add(bobberGroup);
+
 // Friendly Kampung NPCs
 const npcs = [];
 const npcDefs = [
@@ -1519,6 +1743,7 @@ function triggerContextAction() {
     STATE.delivered++;
     STATE.questIdx = (STATE.questIdx + 1) % QUESTS.length;
     spawnDust(player.position.x, player.position.z, true);
+    burstConfetti(player.position.x, player.position.z);
     playSfx('coin');
     showToast(`🎉 +${q.reward} Koin! ${q.msg}`);
     camTarget.set(player.position.x, 1.9, player.position.z);
@@ -1528,10 +1753,12 @@ function triggerContextAction() {
   } else if (activeContext.type === 'fish') {
     if (STATE.fishing) return;
     STATE.fishing = true;
+    bobberGroup.visible = true;
     playSfx('splash');
     showToast('🎣 Menunggu tarikan ikan di Kali Mookervaart...');
     setTimeout(() => {
       STATE.fishing = false;
+      bobberGroup.visible = false;
       const sp = FISH_SPECIES[Math.floor(Math.random() * FISH_SPECIES.length)];
       STATE.coins += sp.coin;
       if (!STATE.caughtFish.includes(sp.id)) {
@@ -1612,6 +1839,7 @@ function setAvatarHead(style) {
   player.userData.hijabGroup.visible = style === 'hijab';
   document.getElementById('w-peci').classList.toggle('active', style === 'peci');
   document.getElementById('w-hijab').classList.toggle('active', style === 'hijab');
+  syncPlayerGlbVisibility();
 }
 
 function placeKavlingItem(id) {
@@ -1650,6 +1878,7 @@ function sendWaveEmote() {
     labelsLayer.appendChild(playerBubble);
   }
   playerBubble.textContent = txt;
+  if (GLB_STATE.playerRig && GLB_STATE.playerRig.waveAction) { GLB_STATE.playerRig.waveAction.reset().play(); GLB_STATE.playerRig.wavePlaying = true; setTimeout(() => { if (GLB_STATE.playerRig) GLB_STATE.playerRig.wavePlaying = false; }, 2200); }
   playerBubble.style.opacity = '1';
   clearTimeout(sendWaveEmote._tm);
   sendWaveEmote._tm = setTimeout(() => { if (playerBubble) playerBubble.style.opacity = '0'; }, 3200);
@@ -1715,6 +1944,7 @@ function initUI() {
     s.onclick = () => {
       STATE.tunicColor = col;
       player.userData.tunicMat.color.set(col);
+      if (GLB_STATE.playerRig && GLB_STATE.playerRig.mats.Mat_Primary) GLB_STATE.playerRig.mats.Mat_Primary.color.set(col);
       swT.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
       s.classList.add('active');
     };
@@ -1729,6 +1959,7 @@ function initUI() {
     s.onclick = () => {
       STATE.bagColor = col;
       player.userData.bagMat.color.set(col);
+      if (GLB_STATE.playerRig && GLB_STATE.playerRig.sBagMat) GLB_STATE.playerRig.sBagMat.color.set(col);
       swB.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
       s.classList.add('active');
     };
@@ -1937,6 +2168,59 @@ function animate() {
   if (blinkTimer <= 0) {
     u.eyeL.scale.y = 0.15; u.eyeR.scale.y = 0.15;
     if (blinkTimer < -0.11) { u.eyeL.scale.y = 1; u.eyeR.scale.y = 1; blinkTimer = 2.6 + Math.random() * 2.5; }
+  }
+
+  // Update Rigged GLB Skeletal Walk, Morph Targets, Confetti & Fishing Bobber
+  GLB_STATE.mixers.forEach(mx => mx.update(dt));
+  if (GLB_STATE.playerRig) {
+    const r = GLB_STATE.playerRig;
+    const b = r.bones;
+    const moving = moveLen > 0.05;
+    if (!r.wavePlaying) {
+      const sw = moving ? Math.sin(walkCycle) : 0;
+      if (b.thigh_L) b.thigh_L.rotation.x = r.baseRot.thigh_L.x + sw * 0.65;
+      if (b.thigh_R) b.thigh_R.rotation.x = r.baseRot.thigh_R.x - sw * 0.65;
+      if (b.shin_L) b.shin_L.rotation.x = r.baseRot.shin_L.x + Math.max(0, -sw) * 0.45;
+      if (b.shin_R) b.shin_R.rotation.x = r.baseRot.shin_R.x + Math.max(0, sw) * 0.45;
+      if (b.upper_arm_L) b.upper_arm_L.rotation.x = r.baseRot.upper_arm_L.x - sw * 0.55;
+      if (b.upper_arm_R) b.upper_arm_R.rotation.x = r.baseRot.upper_arm_R.x + sw * 0.55;
+      if (b.spine_01) b.spine_01.rotation.x = r.baseRot.spine_01.x + (moving ? 0.09 : Math.sin(elapsed * 2.2) * 0.02);
+    }
+    r.model.position.y = moving ? Math.abs(Math.sin(walkCycle)) * 0.1 : Math.sin(elapsed * 2.5) * 0.025;
+    // Facial Morph Targets (Blink & Warm Smile)
+    if (r.morphMesh && r.morphMesh.morphTargetDictionary) {
+      const md = r.morphMesh.morphTargetDictionary;
+      const mi = r.morphMesh.morphTargetInfluences;
+      if (md.expr_senyum_teduh !== undefined) mi[md.expr_senyum_teduh] = 0.65;
+      const isBlinking = blinkTimer <= 0 ? 1.0 : 0.0;
+      if (md.expr_kedip_L !== undefined) mi[md.expr_kedip_L] = isBlinking;
+      if (md.expr_kedip_R !== undefined) mi[md.expr_kedip_R] = isBlinking;
+    }
+  }
+  GLB_STATE.npcRigs.forEach(({ npc, rig }) => {
+    rig.model.position.y = Math.sin(elapsed * 2.2 + npc.phase) * 0.03;
+    if (rig.morphMesh && rig.morphMesh.morphTargetDictionary) {
+      const md = rig.morphMesh.morphTargetDictionary;
+      const mi = rig.morphMesh.morphTargetInfluences;
+      if (md.expr_senyum_teduh !== undefined) mi[md.expr_senyum_teduh] = 0.72;
+    }
+  });
+  confettiPool.forEach(c => {
+    if (c.life <= 0) return;
+    c.life -= dt;
+    c.vy -= 14.0 * dt;
+    c.mesh.position.x += c.vx * dt;
+    c.mesh.position.y += c.vy * dt;
+    c.mesh.position.z += c.vz * dt;
+    c.mesh.rotation.x += c.rx * dt;
+    c.mesh.rotation.y += c.ry * dt;
+    if (c.life <= 0 || c.mesh.position.y < 0.05) c.mesh.visible = false;
+  });
+  if (bobberGroup.visible) {
+    bobberGroup.position.y = 0.2 + Math.sin(elapsed * 7.5) * 0.06;
+    const sc = 1 + ((elapsed * 1.8) % 1) * 1.8;
+    bobberRing.scale.setScalar(sc);
+    bobberRing.material.opacity = Math.max(0, 0.85 - (sc - 1) * 0.45);
   }
 
   // Dust Puff Update
