@@ -677,22 +677,32 @@ scene.fog = new THREE.FogExp2(0xE8DFCE, 0.0044);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.25, 650);
 camera.position.set(0, 1.68, 10.5);
 
+// =========================================================================
+// V15 MESSENGER ABETO 1:1 ENGINE — 4-BAND CEL-SHADING GRADIENT + GHIBLI LIGHTING
+// =========================================================================
+const abetoGradData = new Uint8Array([124, 174, 220, 255]);
+const abetoGradTex = new THREE.DataTexture(abetoGradData, 4, 1, THREE.LuminanceFormat);
+abetoGradTex.minFilter = THREE.NearestFilter;
+abetoGradTex.magFilter = THREE.NearestFilter;
+abetoGradTex.generateMipmaps = false;
+abetoGradTex.needsUpdate = true;
+
 function toonMat(color, opts = {}) {
-  const o = { ...opts }; delete o.rim;
-  return new THREE.MeshStandardMaterial({
+  const o = { ...opts };
+  delete o.rim; delete o.roughness; delete o.metalness;
+  return new THREE.MeshToonMaterial({
     color,
-    roughness: o.roughness !== undefined ? o.roughness : 0.88,
-    metalness: o.metalness !== undefined ? o.metalness : 0.04,
+    gradientMap: abetoGradTex,
     ...o
   });
 }
 
 const skyUniforms = {
-  uTopColor: { value: new THREE.Color(0x4A7EA6) },
-  uMidColor: { value: new THREE.Color(0xAFCBE0) },
-  uBotColor: { value: new THREE.Color(0xEFE4CF) },
-  uSunDir:   { value: new THREE.Vector3(0.55, 0.52, 0.48).normalize() },
-  uSunColor: { value: new THREE.Color(0xFFEEC8) }
+  uTopColor: { value: new THREE.Color(0x2D7CD4) },
+  uMidColor: { value: new THREE.Color(0x88CEF6) },
+  uBotColor: { value: new THREE.Color(0xFFF1D4) },
+  uSunDir:   { value: new THREE.Vector3(0.52, 0.50, 0.46).normalize() },
+  uSunColor: { value: new THREE.Color(0xFFF6D2) }
 };
 const skyShaderMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
@@ -738,20 +748,29 @@ const pbrPlasterPadDiff = loadPBRTex('./pbr_plaster_diff.jpg', 0.24, 0.24, true)
 const pbrPlasterPadNor  = loadPBRTex('./pbr_plaster_nor.jpg', 0.24, 0.24, false);
 
 let skyRealMat = null;
-pbrLoader.load('./pbr_sky_real.jpg', (skyTex) => {
-  skyTex.encoding = THREE.sRGBEncoding;
-  skyTex.mapping = THREE.EquirectangularReflectionMapping;
-  skyRealMat = new THREE.MeshBasicMaterial({
-    map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, color: 0xFFFFFF
-  });
-  skyDome.material = skyRealMat;
-  try {
-    const pm = new THREE.PMREMGenerator(renderer);
-    pm.compileEquirectangularShader();
-    scene.environment = pm.fromEquirectangular(skyTex).texture;
-    pm.dispose();
-  } catch (e) {}
-});
+// Stylized Drifting Ghibli Puffy Clouds (Abeto Summer Afternoon Sky!)
+const ghibliClouds = [];
+(() => {
+  const cMat = new THREE.MeshBasicMaterial({ color: 0xFFFDF7, transparent: true, opacity: 0.92, fog: false });
+  const cGeo = new THREE.IcosahedronGeometry(1, 2);
+  for (let i = 0; i < 24; i++) {
+    const cg = new THREE.Group();
+    const puffs = 3 + (i % 3);
+    for (let p = 0; p < puffs; p++) {
+      const m = new THREE.Mesh(cGeo, cMat);
+      const r = 4.5 + ((i * 7 + p * 3) % 5);
+      m.scale.set(r * 1.45, r * 0.72, r * 1.05);
+      m.position.set((p - 1) * 5.2, (p % 2) * 1.3, ((p * 2) % 3 - 1) * 2.1);
+      cg.add(m);
+    }
+    const ang = (i / 24) * Math.PI * 2 + (i % 3) * 0.15;
+    const rad = 85 + (i % 5) * 32;
+    cg.position.set(Math.cos(ang) * rad, 56 + (i % 4) * 9, Math.sin(ang) * rad);
+    cg.userData = { speed: 0.55 + (i % 4) * 0.22 };
+    scene.add(cg);
+    ghibliClouds.push(cg);
+  }
+})();
 
 // Procedural Warm Sky PMREM Environment Map (Natural Sky Bounce on Every Surface!)
 (() => {
@@ -773,15 +792,18 @@ pbrLoader.load('./pbr_sky_real.jpg', (skyTex) => {
   et.dispose(); pmrem.dispose();
 })();
 
-scene.fog = new THREE.FogExp2(0xCFE4F2, 0.0022);
-const hemiLight = new THREE.HemisphereLight(0x9ED0F6, 0x6B5842, 0.62);
+scene.fog = new THREE.FogExp2(0xD8ECFA, 0.0019);
+const hemiLight = new THREE.HemisphereLight(0x88CCF8, 0x9C8464, 0.94);
 scene.add(hemiLight);
-const sunLight = new THREE.DirectionalLight(0xFFE4B5, 1.42);
-sunLight.position.set(48, 66, 42);
+const sunLight = new THREE.DirectionalLight(0xFFF0C4, 1.24);
+sunLight.position.set(46, 68, 40);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.bias = -0.00045;
+sunLight.shadow.normalBias = 0.03;
 sunLight.shadow.camera.near = 10; sunLight.shadow.camera.far = 210;
-const SC = 68;
+scene.add(sunLight.target);
+const SC = 56;
 sunLight.shadow.camera.left = -SC; sunLight.shadow.camera.right = SC;
 sunLight.shadow.camera.top = SC; sunLight.shadow.camera.bottom = -SC;
 sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.035;
@@ -927,10 +949,9 @@ function makeKampungPadTex() {
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.18, 0.18); t.encoding = THREE.sRGBEncoding; return t;
 }
-const rtPadMat = new THREE.MeshStandardMaterial({
-  color: 0xDDD6C7, map: pbrPlasterPadDiff, normalMap: pbrPlasterPadNor,
-  normalScale: new THREE.Vector2(0.85, 0.85), roughness: 0.90, metalness: 0.03,
-  transparent: true, opacity: 0.96
+const rtPadMat = toonMat(0xECE4D4, {
+  map: pbrPlasterPadDiff, normalMap: pbrPlasterPadNor,
+  normalScale: new THREE.Vector2(0.5, 0.5), transparent: true, opacity: 0.96
 });
 const rtPad = new THREE.Mesh(new THREE.ShapeGeometry(rtShape), rtPadMat);
 rtPad.rotation.x = -Math.PI / 2; rtPad.position.y = 0.02; rtPad.receiveShadow = true;
@@ -942,17 +963,11 @@ const surroundingGroup = new THREE.Group();
 (() => {
   const n = REAL_SURROUNDING.length;
   const wallGeo = new THREE.BoxGeometry(1, 1, 1);
-  const wallMat = new THREE.MeshStandardMaterial({
-    color: 0xF4EFE6, map: makeHouseFacadeTex(), normalMap: pbrPlasterNor,
-    normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.84, metalness: 0.04
-  });
+  const wallMat = toonMat(0xF8F3EA, { map: makeHouseFacadeTex() });
   const roofBoxGeo = new THREE.BoxGeometry(1, 0.35, 1);
   const roofPyrGeo = new THREE.ConeGeometry(0.72, 1.35, 4);
   roofPyrGeo.rotateY(Math.PI / 4);
-  const roofMat = new THREE.MeshStandardMaterial({
-    color: 0xF5E6DC, map: pbrRoofDiff, normalMap: pbrRoofNor,
-    normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.74, metalness: 0.06
-  });
+  const roofMat = toonMat(0xFCEEE4, { map: pbrRoofDiff, normalMap: pbrRoofNor, normalScale: new THREE.Vector2(0.7, 0.7) });
 
   const wallInst = new THREE.InstancedMesh(wallGeo, wallMat, n);
   wallInst.receiveShadow = true; wallInst.castShadow = true;
@@ -1059,13 +1074,11 @@ for (let i = 0; i < RT05.poly.length; i++) {
 
 // Render ALL 32 Real RT 05 Gangs + Authentic Green DKI Street Signs!
 const mainGangNums = new Set([1, 2, 4, 5, 6, 10, 12, 13, 28, 29]);
-const gangRoadMatMain = new THREE.MeshStandardMaterial({
-  color: 0xDCDAD5, map: pbrAsphaltDiff, normalMap: pbrAsphaltNor,
-  normalScale: new THREE.Vector2(1.15, 1.15), roughness: 0.86, metalness: 0.05
+const gangRoadMatMain = toonMat(0xECEAE4, {
+  map: pbrAsphaltDiff, normalMap: pbrAsphaltNor, normalScale: new THREE.Vector2(0.65, 0.65)
 });
-const gangRoadMatAlley = new THREE.MeshStandardMaterial({
-  color: 0xEAE4DA, map: pbrPaverDiff, normalMap: pbrPaverNor,
-  normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.84, metalness: 0.04
+const gangRoadMatAlley = toonMat(0xF5EFE4, {
+  map: pbrPaverDiff, normalMap: pbrPaverNor, normalScale: new THREE.Vector2(0.75, 0.75)
 });
 const poleMat = toonMat(0x475569, { rim: 0.1 });
 
@@ -1181,9 +1194,8 @@ const mushollaGroup = new THREE.Group();
 const glowWindows = [];
 const lampGlows = [];
 
-const plazaMesh = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.18, 17.5), new THREE.MeshStandardMaterial({
-  color: 0xF0EAE0, map: pbrPaverPlazaDiff, normalMap: pbrPaverPlazaNor,
-  normalScale: new THREE.Vector2(1.15, 1.15), roughness: 0.80, metalness: 0.05
+const plazaMesh = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.18, 17.5), toonMat(0xFFFBF2, {
+  map: pbrPaverPlazaDiff, normalMap: pbrPaverPlazaNor, normalScale: new THREE.Vector2(0.75, 0.75)
 }));
 plazaMesh.position.set(0, 0.08, -1.5); plazaMesh.receiveShadow = true;
 mushollaGroup.add(plazaMesh);
@@ -1433,22 +1445,18 @@ const clayTileTex = makeClayTileTex();
 const gableGeo = createGableRoofGeo();
 const hipRoofGeo = new THREE.ConeGeometry(0.80, 1, 4); hipRoofGeo.rotateY(Math.PI / 4);
 
-const facadeMats = [0, 1, 2, 3].map(v => new THREE.MeshStandardMaterial({
-  color: 0xFFFFFF, map: makeKampungFacade(v), normalMap: pbrPlasterNor,
-  normalScale: new THREE.Vector2(0.85, 0.85), roughness: 0.84, metalness: 0.04
+const facadeMats = [0, 1, 2, 3].map(v => toonMat(0xFFFFFF, {
+  map: makeKampungFacade(v), normalMap: pbrPlasterNor, normalScale: new THREE.Vector2(0.45, 0.45)
 }));
-const roofTileMat = new THREE.MeshStandardMaterial({
-  color: 0xFFFFFF, map: pbrRoofDiff, normalMap: pbrRoofNor,
-  normalScale: new THREE.Vector2(1.3, 1.3), roughness: 0.72, metalness: 0.06
+const roofTileMat = toonMat(0xFFFFFF, {
+  map: pbrRoofDiff, normalMap: pbrRoofNor, normalScale: new THREE.Vector2(0.85, 0.85)
 });
-const canopyMat = toonMat(0x475A57, { roughness: 0.55, metalness: 0.30 });
-const balconyRailMat = toonMat(0x2D3330, { roughness: 0.45, metalness: 0.45 });
-const pillarMat = new THREE.MeshStandardMaterial({
-  color: 0xE8E0D0, normalMap: pbrPlasterNor, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.86
-});
+const canopyMat = toonMat(0x3F6A62);
+const balconyRailMat = toonMat(0x2D3B37);
+const pillarMat = toonMat(0xF5EFE4);
 
-const wallCols = [0xF2EBE0, 0xEAE0CE, 0xE2E7DE, 0xEFE0D4, 0xE8E3D8, 0xECE5D2].map(c => new THREE.Color(c));
-const roofCols = [0xEED5C8, 0xDFC1B0, 0xF5DCCB, 0xC6D2CC, 0xD8C4B4].map(c => new THREE.Color(c));
+const wallCols = [0xFFF8EC, 0xF6ECDA, 0xEAF3EC, 0xFAECE0, 0xF2EFE6, 0xF8F2DF].map(c => new THREE.Color(c));
+const roofCols = [0xFFD6C2, 0xF2C2AC, 0xFFE0C8, 0xCDE2D8, 0xEBCCB8].map(c => new THREE.Color(c));
 
 const buckets = [[], [], [], []];
 const colliders = [];
@@ -1746,17 +1754,42 @@ const sunMotes = (() => {
   return pts;
 })();
 
-// Stylized Multi-Puff Trees
+// Stylized Ghibli Wind-Swaying Multi-Tone Foliage Trees (Abeto Style)
+const swayTrees = [];
 function createTree(x, z, sc = 1.0, idx = 0) {
   const g = new THREE.Group();
-  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * sc, 0.32 * sc, 2.2 * sc, 7), toonMat(0x7C543A));
-  tr.position.y = 1.1 * sc; tr.castShadow = true; g.add(tr);
-  const fMat = toonMat([0x3F6239, 0x4E7244, 0x355331, 0x5B7E4B][idx % 4], { roughness: 0.92 });
-  [[0,2.75,0,1.35], [-0.85,2.35,0.45,0.92], [0.82,2.42,-0.35,0.95], [0.2,2.3,0.85,0.85], [-0.25,3.45,-0.15,0.82]].forEach(([px,py,pz,pr]) => {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(pr * sc, 1), fMat);
-    m.position.set(px * sc, py * sc, pz * sc); m.castShadow = true; g.add(m);
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * sc, 0.34 * sc, 2.3 * sc, 7), toonMat(0x8A5E40));
+  tr.position.y = 1.15 * sc; tr.castShadow = true; g.add(tr);
+  const crown = new THREE.Group();
+  const baseMat = toonMat([0x3F8A4F, 0x4C9B58, 0x367C46, 0x58A65E][idx % 4]);
+  const topMat  = toonMat([0x72C467, 0x84D16F, 0x67BA60, 0x92D97A][idx % 4]);
+  [[0,2.75,0,1.38,0], [-0.88,2.35,0.45,0.96,0], [0.85,2.42,-0.38,0.98,0], [0.22,2.3,0.88,0.88,0], [-0.28,3.48,-0.15,0.88,1], [0.42,3.25,0.35,0.72,1]].forEach(([px,py,pz,pr,hi]) => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(pr * sc, 1), hi ? topMat : baseMat);
+    m.position.set(px * sc, py * sc, pz * sc); m.castShadow = true; m.receiveShadow = true; crown.add(m);
   });
+  g.add(crown);
+  swayTrees.push({ crown, phase: idx * 1.37 });
   g.position.set(x, 0, z); return g;
+}
+
+// Abeto Stylized Footstep Dust Puffs Pool
+const abDustPuffs = [];
+(() => {
+  const dGeo = new THREE.IcosahedronGeometry(0.22, 1);
+  for (let i = 0; i < 18; i++) {
+    const m = new THREE.Mesh(dGeo, new THREE.MeshBasicMaterial({ color: 0xFFF7E4, transparent: true, opacity: 0 }));
+    m.visible = false;
+    scene.add(m);
+    abDustPuffs.push({ mesh: m, life: 0, vy: 0.7 });
+  }
+})();
+let abDustIdx = 0, abDustTimer = 0;
+function spawnAbetoDust(x, z) {
+  const p = abDustPuffs[abDustIdx++ % abDustPuffs.length];
+  p.mesh.position.set(x + (Math.random()-0.5)*0.35, 0.16, z + (Math.random()-0.5)*0.35);
+  p.mesh.scale.setScalar(0.55);
+  p.mesh.visible = true;
+  p.life = 1.0;
 }
 [[-10.2,6.5,1.1],[9.8,5.2,1.0],[-10.5,-6.5,1.15],[10.4,-7.2,1.05],[-25,4,1.1],[18,-15,1.1],[42,-42,1.2],[64,-101,1.15],[78,-101,1.1],[32,26,1.15],[75,26,1.1]].forEach(([tx,tz,ts],i) => scene.add(createTree(tx,tz,ts,i)));
 
@@ -2132,7 +2165,7 @@ function cycleTimeOfDay() {
   STATE.timeMode = (STATE.timeMode + 1) % 3;
   document.getElementById('btn-time').textContent = ['☀️','🌅','🌙'][STATE.timeMode];
   const ps = [
-    { top:0x4A7EA6, mid:0xAFCBE0, bot:0xEFE4CF, fog:0xE8DFCE, sun:0xFFF0D2, sunI:1.32, hs:0xC9E0F2, hg:0x7A6E5A, hi:0.78, win:0xFFEBB3, exp:1.04 },
+    { top:0x2D7CD4, mid:0x88CEF6, bot:0xFFF1D4, fog:0xD8ECFA, sun:0xFFF0C4, sunI:1.24, hs:0x88CCF8, hg:0x9C8464, hi:0.94, win:0xFFEBB3, exp:1.00 },
     { top:0x4B4666, mid:0xC9886B, bot:0xF2CFA0, fog:0xDFBF9B, sun:0xFFBE7B, sunI:1.18, hs:0xF2C69E, hg:0x665045, hi:0.64, win:0xFFD166, exp:1.00 },
     { top:0x111B2E, mid:0x223652, bot:0x394D66, fog:0x1E2B3E, sun:0x9BB8DC, sunI:0.62, hs:0x44668C, hg:0x1B2420, hi:0.42, win:0xFFCB5C, exp:0.96 }
   ][STATE.timeMode];
@@ -2952,10 +2985,168 @@ function animate() {
       y: Number(playerYaw.toFixed(2)), h: STATE.head, tc: STATE.tunicColor, tk: isSpeaking ? 1 : 0
     }));
   }
-  renderer.render(scene, camera);
+  // Dynamic Player-Following Real-Time Shadow Frustum (Abeto Landscape Shadow Trick)
+  const sx = Math.round(player.position.x * 0.5) * 2;
+  const sz = Math.round(player.position.z * 0.5) * 2;
+  sunLight.target.position.set(sx, 0, sz);
+  sunLight.position.set(sx + 46, 68, sz + 40);
+
+  // Wind-swaying Ghibli trees + drifting clouds + footstep dust puffs
+  for (let i = 0; i < swayTrees.length; i++) {
+    const st = swayTrees[i];
+    st.crown.rotation.z = Math.sin(el * 1.45 + st.phase) * 0.032;
+    st.crown.rotation.x = Math.cos(el * 1.15 + st.phase) * 0.022;
+  }
+  for (let i = 0; i < ghibliClouds.length; i++) {
+    const cg = ghibliClouds[i];
+    cg.position.x += cg.userData.speed * dt;
+    if (cg.position.x > 210) cg.position.x = -210;
+  }
+  if (typeof lastPlayerPos !== 'undefined') {
+    const moved = Math.hypot(player.position.x - lastPlayerPos.x, player.position.z - lastPlayerPos.z);
+    if (moved > 0.03 && el - abDustTimer > 0.16) {
+      abDustTimer = el;
+      spawnAbetoDust(player.position.x, player.position.z);
+    }
+    lastPlayerPos.copy(player.position);
+  }
+  for (let i = 0; i < abDustPuffs.length; i++) {
+    const p = abDustPuffs[i];
+    if (p.life > 0) {
+      p.life -= dt * 2.1;
+      if (p.life <= 0) { p.mesh.visible = false; }
+      else {
+        p.mesh.position.y += dt * 0.55;
+        p.mesh.scale.setScalar(0.55 + (1.0 - p.life) * 0.95);
+        p.mesh.material.opacity = p.life * 0.55;
+      }
+    }
+  }
+
+  // Abeto 2-Pass Composite (Depth + Luminance Handcrafted Ink Outlines + Painterly Grain + Ghibli Grade)
+  if (abetoPostOK) {
+    abetoPostMat.uniforms.uTime.value = el;
+    renderer.setRenderTarget(abetoRT);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(abetoPostScene, abetoPostCam);
+  } else {
+    renderer.render(scene, camera);
+  }
 }
 
-window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+const lastPlayerPos = new THREE.Vector3();
+let abetoPostOK = false, abetoRT = null, abetoPostScene = null, abetoPostCam = null, abetoPostMat = null;
+try {
+  const gl = renderer.getContext();
+  const hasDepth = !!(gl && (renderer.capabilities.isWebGL2 || gl.getExtension('WEBGL_depth_texture')));
+  if (hasDepth) {
+    const pr = renderer.getPixelRatio();
+    const rw = Math.floor(window.innerWidth * pr);
+    const rh = Math.floor(window.innerHeight * pr);
+    abetoRT = new THREE.WebGLRenderTarget(rw, rh, {
+      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat
+    });
+    abetoRT.depthBuffer = true;
+    abetoRT.depthTexture = new THREE.DepthTexture(rw, rh);
+    abetoRT.depthTexture.type = THREE.UnsignedShortType;
+
+    abetoPostScene = new THREE.Scene();
+    abetoPostCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    abetoPostMat = new THREE.ShaderMaterial({
+      depthTest: false, depthWrite: false,
+      uniforms: {
+        tDiffuse: { value: abetoRT.texture },
+        tDepth:   { value: abetoRT.depthTexture },
+        uRes:     { value: new THREE.Vector2(rw, rh) },
+        uTime:    { value: 0 },
+        uNear:    { value: camera.near },
+        uFar:     { value: camera.far }
+      },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+      fragmentShader: `
+        uniform sampler2D tDiffuse, tDepth;
+        uniform vec2 uRes; uniform float uTime, uNear, uFar;
+        varying vec2 vUv;
+        float linDepth(vec2 uv) {
+          float z = texture2D(tDepth, uv).x * 2.0 - 1.0;
+          return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear));
+        }
+        float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+        void main() {
+          vec2 px = 1.0 / uRes;
+          // Abeto signature subtle hand-drawn "imperfect" outline jitter (gentle 5 FPS boil)
+          float boil = floor(uTime * 5.0);
+          vec2 wob = vec2(sin(vUv.y * 140.0 + boil * 1.7), cos(vUv.x * 140.0 + boil * 2.3)) * px * 0.42;
+          vec2 u = clamp(vUv + wob, 0.0, 1.0);
+
+          vec3 col = texture2D(tDiffuse, vUv).rgb;
+          float dC = linDepth(u);
+
+          // Sobel-style depth edge detection (silhouettes of buildings, roofs, Gapura, characters)
+          float dL = linDepth(u + vec2(-px.x, 0.0));
+          float dR = linDepth(u + vec2( px.x, 0.0));
+          float dU = linDepth(u + vec2(0.0,  px.y));
+          float dD = linDepth(u + vec2(0.0, -px.y));
+          float dDiff = (abs(dL - dC) + abs(dR - dC) + abs(dU - dC) + abs(dD - dC)) / max(dC, 1.0);
+
+          // Subtle luminance contour for interior architectural seams
+          float cL = luma(texture2D(tDiffuse, u + vec2(-px.x, 0.0)).rgb);
+          float cR = luma(texture2D(tDiffuse, u + vec2( px.x, 0.0)).rgb);
+          float cU = luma(texture2D(tDiffuse, u + vec2(0.0,  px.y)).rgb);
+          float cD = luma(texture2D(tDiffuse, u + vec2(0.0, -px.y)).rgb);
+          float cDiff = abs(cL - cR) + abs(cU - cD);
+
+          float distFade = 1.0 - smoothstep(32.0, 145.0, dC);
+          float skyMask  = step(dC, 140.0);
+          float dEdge = smoothstep(0.065, 0.19, dDiff) * distFade * skyMask;
+          float cEdge = smoothstep(0.28, 0.58, cDiff) * distFade * skyMask * 0.36;
+          float inkAmt = clamp(max(dEdge, cEdge), 0.0, 0.44);
+
+          // Warm dark-umber Abeto ink (never harsh digital black!)
+          vec3 inkCol = vec3(0.17, 0.14, 0.12);
+          col = mix(col, inkCol, inkAmt);
+
+          // Warm Ghibli Afternoon Color Grade: sunlit golden lift + cool sky-tinted shadows
+          float lum = luma(col);
+          vec3 coolShadow = vec3(0.025, 0.045, 0.085) * (1.0 - smoothstep(0.0, 0.45, lum));
+          vec3 warmSun    = vec3(0.045, 0.030, 0.005) * smoothstep(0.55, 1.0, lum);
+          col += coolShadow + warmSun;
+
+          // Subtle painterly paper grain (Abeto signature tactile finish)
+          float grain = (hash21(gl_FragCoord.xy + boil * 0.13) - 0.5) * 0.026;
+          col += grain;
+
+          // Soft warm storybook vignette
+          vec2 vc = vUv - 0.5;
+          float vig = 1.0 - dot(vc, vc) * 0.24;
+          col *= vig;
+
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }`
+    });
+    abetoPostScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), abetoPostMat));
+    abetoPostOK = true;
+  }
+} catch (e) { abetoPostOK = false; }
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if (abetoPostOK && abetoRT) {
+    const pr = renderer.getPixelRatio();
+    const rw = Math.floor(window.innerWidth * pr);
+    const rh = Math.floor(window.innerHeight * pr);
+    abetoRT.setSize(rw, rh);
+    abetoPostMat.uniforms.uRes.value.set(rw, rh);
+  }
+});
 initRoomCodeFromUrl();
 setTimeout(loadEmbeddedMusholla, 60);
 animate();
