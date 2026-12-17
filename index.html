@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kurir Kebaikan 3D V10 — Kampung RT 05 Arsitektur Jakarta • FPP / TPP / Drone</title>
+<title>Kurir Kebaikan 3D V11 — Kampung RT 05 • Online Mabar &amp; HT Suara Privat</title>
 <meta name="description" content="Jelajah 3D Cel-Shaded bergaya diorama di atas Denah Resmi 32 Gang RT 05/RW 02 Rawa Buaya, Cengkareng, Jakarta Barat. Berpusat di Musholla Al-Muttaqin (#10 Gang Mushola).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,12 +42,12 @@
   }
   #intro-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .intro-badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255, 251, 242, 0.94); color: var(--ink);
-    padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.85);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: rgba(255, 251, 242, 0.94); color: var(--ink); text-align: center;
+    padding: 8px 14px; border-radius: 999px; font-size: clamp(11px, 2.9vw, 12px); font-weight: 700;
+    box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.85); max-width: 94vw;
   }
-  .intro-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 0 3px rgba(27,127,92,0.24); }
+  .intro-badge .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--emerald); box-shadow: 0 0 0 3px rgba(27,127,92,0.24); }
   .intro-hero { text-align: center; max-width: 560px; margin: auto; }
   .intro-title {
     font-family: 'Fredoka', sans-serif; font-weight: 700;
@@ -61,10 +61,16 @@
   }
   .intro-card {
     background: rgba(255, 251, 242, 0.94); backdrop-filter: blur(16px);
-    border-radius: 26px; padding: 18px 20px; width: min(380px, 92vw);
+    border-radius: 26px; padding: 18px 20px; width: min(380px, 92vw); margin: 0 auto;
     box-shadow: 0 20px 50px rgba(14, 30, 22, 0.28); border: 1px solid rgba(255,255,255,0.92);
     display: flex; flex-direction: column; gap: 11px;
   }
+  .intro-room-banner {
+    display: none; align-items: center; justify-content: center; gap: 7px;
+    background: rgba(27, 127, 92, 0.12); color: #14532D; border: 1px solid rgba(27, 127, 92, 0.3);
+    border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 800; text-align: center;
+  }
+  .intro-room-banner.show { display: block; line-height: 1.4; }
   .intro-input {
     width: 100%; background: #FFF; border: 1.5px solid rgba(31,46,39,0.14); border-radius: 14px;
     padding: 11px 14px; font-size: 14px; font-weight: 700; color: var(--ink);
@@ -294,6 +300,80 @@
     #minimap-box { top: 54px; right: 10px; width: 136px; }
     #minimap-cv { width: 120px; height: 120px; }
   }
+
+  /* === V11 ONLINE MABAR & HT VOICE CALL === */
+  .online-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 12px; height: 38px; border-radius: 999px;
+    background: var(--glass); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.85); box-shadow: var(--shadow);
+    font-size: 11.5px; font-weight: 800; color: var(--ink); cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .online-pill.live { background: #14532D; color: #FFFDF8; border-color: #22C55E; }
+  .online-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; }
+  .online-pill.live .dot { background: #4ADE80; box-shadow: 0 0 0 3px rgba(74,222,128,0.35); }
+  #ht-btn {
+    position: fixed; right: 16px; bottom: 146px; z-index: 42;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    width: 66px; height: 66px; border-radius: 50%;
+    background: #14532D; color: #FFFDF8; border: 2.5px solid #FDE68A;
+    box-shadow: 0 8px 24px rgba(15, 42, 28, 0.36); cursor: pointer;
+    font-weight: 800; font-size: 10px; line-height: 1.15; text-align: center;
+    touch-action: none; user-select: none; transition: transform 0.12s, background 0.15s;
+  }
+  #ht-btn.show { display: flex; }
+  #ht-btn.talking {
+    background: #DC2626; border-color: #FEF08A; transform: scale(1.08);
+    box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.28), 0 8px 24px rgba(15, 42, 28, 0.42);
+  }
+  #ht-btn.muted { background: #475569; border-color: #CBD5E1; }
+  .mabar-box {
+    background: rgba(20, 83, 45, 0.06); border: 1px solid rgba(20, 83, 45, 0.16);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .mabar-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+  .mabar-input {
+    flex: 1; padding: 8px 10px; border-radius: 9px;
+    border: 1.5px solid rgba(29,45,37,0.22); background: #FFFFFF;
+    font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--ink);
+    text-transform: uppercase; letter-spacing: 0.05em; user-select: text;
+  }
+  .mabar-btn {
+    padding: 8px 12px; border-radius: 9px; border: none; cursor: pointer;
+    font-family: inherit; font-size: 11.5px; font-weight: 800;
+    background: var(--emerald); color: #FFFDF8; white-space: nowrap;
+  }
+  .mabar-btn.sec { background: #E7EFEA; color: #14532D; }
+  .mabar-btn.danger { background: #B91C1C; color: #FFF; }
+  .mabar-btn.active { background: #14532D; color: #FFFDF8; box-shadow: 0 0 0 2px #D4A037; }
+  .qchat-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .qchat-btn {
+    padding: 6px 9px; border-radius: 999px; border: 1px solid rgba(20,83,45,0.2);
+    background: #FFFDF8; color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .qchat-btn:active { transform: scale(0.96); background: #E7EFEA; }
+  .peer-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 9px; border-radius: 9px; background: #FFF;
+    border: 1px solid rgba(29,45,37,0.1); margin-top: 5px; font-size: 11.5px;
+  }
+  .w-label.talking {
+    background: rgba(20, 83, 45, 0.94) !important; color: #FEF08A !important;
+    border: 1.5px solid #4ADE80 !important;
+  }
+  @media (max-width: 600px) {
+    .hud-tl { max-width: calc(100vw - 210px); left: 8px; top: 10px; }
+    .hud-tr { right: 8px; top: 10px; gap: 4px; }
+    .hud-tr .icon-btn { width: 30px; height: 30px; font-size: 13px; }
+    .hud-tr #btn-tp { display: none; }
+    .hud-tr .cam-pill { padding: 4px 7px; font-size: 10.5px; height: 30px; }
+    .online-pill { width: 30px; height: 30px; padding: 0; justify-content: center; }
+    .online-pill span.txt { display: none; }
+    .pill-loc { padding: 6px 9px; font-size: 10.5px; gap: 5px; }
+    #ht-btn { width: 58px; height: 58px; right: 12px; bottom: 138px; font-size: 9px; }
+  }
+
 </style>
 </head>
 <body>
@@ -314,12 +394,28 @@
         <button class="char-opt active" onclick="selectIntroStyle('peci', this)">👦 Peci Kurir</button>
         <button class="char-opt" onclick="selectIntroStyle('hijab', this)">👧 Hijab Kurir</button>
       </div>
+      <div id="intro-room-banner" class="intro-room-banner">🌐 Undangan Mabar Ruang <span id="intro-room-code"></span> • HT Siap</div>
       <button class="btn-play" onclick="startGame()">Mulai Jelajah RT 05 →</button>
     </div>
   </div>
   <div class="intro-foot">Majelis Ta'lim Al-Muttaqin • #10 Gang Mushola, Jl. H. Djairi RT 05/RW 02, Cengkareng, Jakarta Barat</div>
 </div>
 
+<script>
+(function(){
+  try {
+    const p = new URLSearchParams(window.location.search).get('room');
+    if (p) {
+      const code = p.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
+      if (code.length >= 3) {
+        const b = document.getElementById('intro-room-banner');
+        const c = document.getElementById('intro-room-code');
+        if (b && c) { c.textContent = code; b.classList.add('show'); }
+      }
+    }
+  } catch (e) {}
+})();
+</script>
 <!-- MINIMALIST HUD -->
 <div id="hud">
   <div class="hud-tl">
@@ -343,6 +439,7 @@
   </div>
 
   <div class="hud-tr">
+    <button class="online-pill" id="btn-online-pill" onclick="toggleDrawer('drawer-mabar')" title="Mabar Online &amp; HT Suara"><span class="dot"></span><span class="txt" id="online-pill-txt">Lokal</span></button>
     <button class="cam-pill" id="btn-cam" onclick="cycleCamMode()" title="Ganti Mode Kamera (C)">👁️ FPP</button>
     <button class="icon-btn" id="btn-time" title="Ganti Waktu (Pagi / Senja / Malam)" onclick="cycleTimeOfDay()">☀️</button>
     <button class="icon-btn on" id="btn-map" title="Radar Denah RT 05" onclick="toggleMinimap()">🗺️</button>
@@ -365,12 +462,14 @@
     <button class="dock-btn" onclick="toggleDrawer('drawer-wardrobe')">👕 <span class="lbl">Gaya</span></button>
     <button class="dock-btn" onclick="toggleDrawer('drawer-build')">🏠 <span class="lbl">Kavling</span></button>
     <button class="dock-btn" onclick="toggleDrawer('drawer-fish')">🎣 <span class="lbl">Ikan</span></button>
+    <button class="dock-btn" onclick="toggleDrawer('drawer-mabar')">🌐 <span class="lbl">Mabar</span></button>
     <button class="dock-btn" onclick="sendWaveEmote()">👋 <span class="lbl">Salam</span></button>
   </div>
 
   <div id="joy-zone"><div id="joy-knob"></div></div>
+  <button id="ht-btn" title="Tahan untuk bicara (Tombol V)" onpointerdown="htPressStart(event)" onpointerup="htPressEnd(event)" onpointercancel="htPressEnd(event)" onpointerleave="htPressEnd(event)"><span style="font-size:18px;" id="ht-ico">🎙️</span><span id="ht-lbl">TAHAN</span></button>
   <button id="jump-touch" onclick="doJump()">⬆️</button>
-  <div class="key-hint">WASD / Panah: Jalan • Q/E atau Seret Layar: Tengok • C: Ganti Kamera (FPP/TPP/Drone) • Spasi: Lompat • E: Aksi</div>
+  <div class="key-hint">WASD / Panah: Jalan • Q/E atau Seret Layar: Tengok • C: Ganti Kamera (FPP/TPP/Drone) • Spasi: Lompat • E: Aksi • V: Bicara HT</div>
 </div>
 
 <div id="toast"></div>
@@ -388,8 +487,65 @@
   <div class="grid-2" id="tp-list"></div>
   <div class="grid-2" id="gang-list" style="display:none;"></div>
   <div style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(31,46,39,0.1); display:flex; align-items:center; justify-content:space-between; gap:8px;">
-    <div style="font-size:11.5px; font-weight:700; color:var(--ink-soft);" id="online-status">🌐 Mode Lokal (Ketuk untuk Online)</div>
-    <button class="card-opt" style="padding:7px 12px; font-weight:800; background:var(--emerald); color:#FFF; border:none;" onclick="connectOnline()">Gabung Online</button>
+    <div style="font-size:11.5px; font-weight:700; color:var(--ink-soft);" id="online-status-mini">🌐 Mabar &amp; HT Suara Privat</div>
+    <button class="card-opt" style="padding:7px 12px; font-weight:800; background:var(--emerald); color:#FFF; border:none;" onclick="toggleDrawer('drawer-mabar')">Buka Ruang Mabar</button>
+  </div>
+</div>
+
+
+<!-- DRAWER: MABAR ONLINE & HT SUARA PRIVAT (V11) -->
+<div class="drawer" id="drawer-mabar">
+  <div class="drawer-head">
+    <div class="drawer-title">🌐 Mabar RT 05 &amp; HT Suara Privat</div>
+    <button class="drawer-close" onclick="closeDrawers()">✕</button>
+  </div>
+  <div class="mabar-box">
+    <div style="font-size:11.5px; font-weight:800; color:var(--emerald);" id="online-status">🌐 Mode Lokal • Siap Gabung Ruang Privat</div>
+    <div style="font-size:10.5px; color:var(--ink-soft); margin-top:2px;">Aman untuk anak: hanya teman/keluarga dengan <b>Kode Ruang</b> sama yang bisa bertemu &amp; saling dengar.</div>
+    <div class="mabar-row">
+      <input id="room-code-input" class="mabar-input" maxlength="12" placeholder="RT05-XXXX" aria-label="Kode Ruang Privat" />
+      <button class="mabar-btn" id="btn-join-online" onclick="toggleOnlineConnection()">Gabung</button>
+    </div>
+    <div class="mabar-row">
+      <button class="mabar-btn sec" style="flex:1;" onclick="copyRoomInviteLink()">🔗 Salin Link Undang Teman</button>
+      <button class="mabar-btn sec" onclick="randomizeRoomCode()" title="Buat Kode Baru">🎲 Acak</button>
+    </div>
+  </div>
+
+  <div class="mabar-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-size:11.5px; font-weight:800; color:var(--ink);">🎙️ HT Kampung / Voice Call</div>
+      <span id="voice-state-badge" style="font-size:10.5px; font-weight:700; color:var(--ink-soft);">Nonaktif</span>
+    </div>
+    <div class="mabar-row">
+      <button class="mabar-btn" id="btn-voice-toggle" style="flex:1;" onclick="toggleVoiceCall()">🎙️ Aktifkan Suara</button>
+    </div>
+    <div class="mabar-row">
+      <button class="mabar-btn sec active" id="btn-mode-ptt" style="flex:1;" onclick="setVoiceMode('ptt')">📻 HT Tahan Bicara</button>
+      <button class="mabar-btn sec" id="btn-mode-open" style="flex:1;" onclick="setVoiceMode('open')">🔊 Obrolan Bebas</button>
+    </div>
+    <div class="mabar-row">
+      <button class="mabar-btn sec active" id="btn-spatial-off" style="flex:1;" onclick="setSpatialAudio(false)">📡 1 Kampung (Jauh)</button>
+      <button class="mabar-btn sec" id="btn-spatial-on" style="flex:1;" onclick="setSpatialAudio(true)">🎧 3D Jarak Dekat</button>
+    </div>
+  </div>
+
+  <div class="mabar-box">
+    <div style="font-size:11px; font-weight:800; color:var(--ink);">💬 Salam Cepat Aman Anak</div>
+    <div class="qchat-grid">
+      <button class="qchat-btn" onclick="sendQuickChat('Assalamu\'alaikum! 👋')">Assalamu'alaikum! 👋</button>
+      <button class="qchat-btn" onclick="sendQuickChat('Yuk ke Musholla! 🕌')">Yuk ke Musholla! 🕌</button>
+      <button class="qchat-btn" onclick="sendQuickChat('Ayo mancing bareng! 🎣')">Ayo mancing! 🎣</button>
+      <button class="qchat-btn" onclick="sendQuickChat('Tunggu aku ya! 🏃')">Tunggu aku! 🏃</button>
+      <button class="qchat-btn" onclick="sendQuickChat('MasyaAllah keren! ✨')">MasyaAllah! ✨</button>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-size:11px; font-weight:800; color:var(--ink-soft);" id="peer-list-head">👥 Warga di Ruang Ini (0 teman)</div>
+    <div id="peer-list">
+      <div style="font-size:11px; color:var(--ink-soft); margin-top:4px;">Belum ada teman bergabung. Salin link undangan dan kirim ke WA keluarga/teman ngaji.</div>
+    </div>
   </div>
 </div>
 
@@ -458,6 +614,13 @@ const STATE = {
   caughtFish: JSON.parse(localStorage.getItem('am_v8_fish') || '[]'),
   kavlingItems: JSON.parse(localStorage.getItem('am_v8_kavling') || '[]'),
   online: false,
+  connecting: false,
+  roomCode: '',
+  voiceOn: false,
+  voiceMode: 'ptt',
+  voiceMuted: false,
+  spatialAudio: false,
+  talking: false,
   clientId: 'rt05_' + Math.random().toString(36).slice(2, 8)
 };
 
@@ -1602,12 +1765,18 @@ function cycleCamMode() {
 }
 
 window.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   keys[e.code] = true;
   if (e.code === 'Space' && STATE.started) doJump();
   if (e.code === 'KeyE' && STATE.started) triggerContextAction();
   if (e.code === 'KeyC' && STATE.started) cycleCamMode();
+  if (e.code === 'KeyV' && STATE.started && !e.repeat && typeof htKeyDown === 'function') htKeyDown();
 });
-window.addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('keyup', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  keys[e.code] = false;
+  if (e.code === 'KeyV' && typeof htKeyUp === 'function') htKeyUp();
+});
 canvas.addEventListener('pointerdown', e => { isDragging = true; lastPtr = { x: e.clientX, y: e.clientY }; });
 window.addEventListener('pointermove', e => {
   if (!isDragging || !STATE.started) return;
@@ -1676,7 +1845,7 @@ function getLM(id) { return RT05.landmarks.find(l => l.id === id) || RT05.landma
 
 function startGame() {
   const nm = document.getElementById('player-name').value.trim(); if (nm) STATE.name = nm;
-  STATE.started = true; setCamMode(camMode, true);
+  STATE.started = true; if (STATE._autoJoinFromUrl && !STATE.online) { setTimeout(() => connectOnline(), 400); } setCamMode(camMode, true);
   document.getElementById('intro-screen').classList.add('hidden');
   document.getElementById('hud').classList.add('active');
   if (window.innerWidth <= 768) {
@@ -1796,35 +1965,484 @@ function placeKavling(id) {
 function clearKavling() { STATE.kavlingItems = []; localStorage.setItem('am_v8_kavling', '[]'); renderKavling(); showToast('Kavling dibersihkan.'); }
 
 let playerBubble = null;
-function sendWaveEmote() {
-  const txt = ['Assalamu\'alaikum RT 05! 👋', 'Semangat Kebaikan! ✨', 'Mampir ke #10 Gang Mushola yuk! 🕌', 'Lagi antar paket warga! 📦'][Math.floor(Math.random() * 4)];
+function showLocalBubble(txt) {
   if (!playerBubble) { playerBubble = document.createElement('div'); playerBubble.className = 'w-bubble'; labelsLayer.appendChild(playerBubble); }
   playerBubble.textContent = txt; playerBubble.style.opacity = '1';
-  clearTimeout(sendWaveEmote._t); sendWaveEmote._t = setTimeout(() => { if (playerBubble) playerBubble.style.opacity = '0'; }, 3200);
+  clearTimeout(showLocalBubble._t); showLocalBubble._t = setTimeout(() => { if (playerBubble) playerBubble.style.opacity = '0'; }, 3400);
 }
 
-let mqttClient = null; const remotePlayers = {};
-function connectOnline() {
-  if (STATE.online || typeof mqtt === 'undefined') return;
-  document.getElementById('online-status').textContent = '🌐 Menghubungkan...';
-  try {
-    mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: STATE.clientId, keepalive: 30 });
-    mqttClient.on('connect', () => {
-      STATE.online = true; mqttClient.subscribe('almuttaqin/rt05/v8/pos');
-      document.getElementById('online-status').textContent = '🟢 Online • Ruang RT 05';
-      showToast('🟢 Terhubung Online bersama warga RT 05!');
+function sendWaveEmote() {
+  const txt = ["Assalamu'alaikum RT 05! 👋", 'Semangat Kebaikan! ✨', 'Mampir ke #10 Gang Mushola yuk! 🕌', 'Lagi antar paket warga! 📦'][Math.floor(Math.random() * 4)];
+  sendQuickChat(txt);
+}
+
+function sendQuickChat(txt) {
+  showLocalBubble(txt);
+  if (mqttClient && STATE.online) {
+    mqttClient.publish(getRoomTopic('chat'), JSON.stringify({ id: STATE.clientId, n: STATE.name, txt }));
+  }
+}
+
+/* === V11 MULTI-BROKER ONLINE + PRIVATE ROOM WEBRTC VOICE ENGINE === */
+const MQTT_BROKERS = [
+  { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+  { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
+  { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
+];
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' }
+  ]
+};
+
+let mqttClient = null;
+let brokerIdx = 0;
+let connectTimer = null;
+const remotePlayers = {};
+const rtcPeers = {};
+let localStream = null;
+let micAnalyser = null;
+let micDataArr = null;
+let voiceAudioCtx = null;
+
+function sanitizeRoomCode(raw) {
+  const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
+  return clean.length >= 3 ? clean : ('RT05-' + Math.floor(1000 + Math.random() * 9000));
+}
+
+function getRoomTopic(sub) {
+  return 'almuttaqin/rt05/v11/' + (STATE.roomCode || 'RT05-UMUM') + '/' + sub;
+}
+
+function initRoomCodeFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const fromUrl = params.get('room');
+  const saved = localStorage.getItem('am_v11_room');
+  STATE.roomCode = sanitizeRoomCode(fromUrl || saved || ('RT05-' + Math.floor(1000 + Math.random() * 9000)));
+  const inp = document.getElementById('room-code-input');
+  if (inp) inp.value = STATE.roomCode;
+  if (fromUrl) {
+    STATE._autoJoinFromUrl = true;
+  }
+}
+
+function randomizeRoomCode() {
+  if (STATE.online) disconnectOnline();
+  STATE.roomCode = 'RT05-' + Math.floor(1000 + Math.random() * 9000);
+  const inp = document.getElementById('room-code-input');
+  if (inp) inp.value = STATE.roomCode;
+  localStorage.setItem('am_v11_room', STATE.roomCode);
+  showToast('🎲 Kode ruang baru: ' + STATE.roomCode);
+}
+
+function copyRoomInviteLink() {
+  const inp = document.getElementById('room-code-input');
+  if (inp && inp.value.trim()) STATE.roomCode = sanitizeRoomCode(inp.value);
+  const url = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(STATE.roomCode);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('🔗 Link undangan ruang ' + STATE.roomCode + ' tersalin!');
+    }).catch(() => {
+      prompt('Salin link undangan mabar ini:', url);
     });
-    mqttClient.on('message', (_, pl) => {
+  } else {
+    prompt('Salin link undangan mabar ini:', url);
+  }
+}
+
+function updateOnlineUI(statusText, isLive) {
+  const st = document.getElementById('online-status');
+  if (st) st.textContent = statusText;
+  const pill = document.getElementById('btn-online-pill');
+  const pillTxt = document.getElementById('online-pill-txt');
+  const btn = document.getElementById('btn-join-online');
+  const count = Object.keys(remotePlayers).length;
+  if (pill) pill.classList.toggle('live', !!isLive);
+  if (pillTxt) pillTxt.textContent = isLive ? ('Online (' + (count + 1) + ')') : (STATE.connecting ? 'Menyambung...' : 'Lokal');
+  if (btn) {
+    btn.textContent = isLive ? 'Keluar' : (STATE.connecting ? 'Batal' : 'Gabung');
+    btn.classList.toggle('danger', !!isLive);
+  }
+  renderPeerList();
+}
+
+function renderPeerList() {
+  const head = document.getElementById('peer-list-head');
+  const list = document.getElementById('peer-list');
+  if (!head || !list) return;
+  const peers = Object.entries(remotePlayers);
+  head.textContent = '👥 Warga di Ruang ' + (STATE.roomCode || '-') + ' (' + peers.length + ' teman)';
+  if (peers.length === 0) {
+    list.innerHTML = '<div style="font-size:11px; color:var(--ink-soft); margin-top:4px;">Belum ada teman di ruang ini. Salin link undangan dan kirim ke WA keluarga/teman ngaji.</div>';
+    return;
+  }
+  list.innerHTML = peers.map(([pid, rp]) => {
+    const dist = Math.round(Math.hypot(player.position.x - rp.mesh.position.x, player.position.z - rp.mesh.position.z));
+    const talkIco = rp.talking ? ' 🔊' : '';
+    const mLbl = rp.mutedByMe ? '🔇 Dibisukan' : '🔈 Dengar';
+    return `<div class="peer-row">
+      <span><b>${rp.name || 'Warga'}</b>${talkIco} <span style="color:var(--ink-soft);">(${dist}m)</span></span>
+      <button class="mabar-btn sec" style="padding:4px 8px; font-size:10.5px;" onclick="toggleMutePeer('${pid}')">${mLbl}</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleMutePeer(pid) {
+  const rp = remotePlayers[pid];
+  if (!rp) return;
+  rp.mutedByMe = !rp.mutedByMe;
+  if (rp.audioEl) rp.audioEl.muted = rp.mutedByMe;
+  renderPeerList();
+}
+
+function toggleOnlineConnection() {
+  if (STATE.online || STATE.connecting) {
+    disconnectOnline();
+  } else {
+    const inp = document.getElementById('room-code-input');
+    STATE.roomCode = sanitizeRoomCode(inp ? inp.value : STATE.roomCode);
+    if (inp) inp.value = STATE.roomCode;
+    localStorage.setItem('am_v11_room', STATE.roomCode);
+    brokerIdx = 0;
+    connectOnline();
+  }
+}
+
+function disconnectOnline() {
+  clearTimeout(connectTimer);
+  if (mqttClient && STATE.online) {
+    try { mqttClient.publish(getRoomTopic('leave'), JSON.stringify({ id: STATE.clientId })); } catch (e) {}
+  }
+  if (mqttClient) {
+    try { mqttClient.end(true); } catch (e) {}
+    mqttClient = null;
+  }
+  if (STATE.voiceOn) stopVoiceCall();
+  Object.keys(remotePlayers).forEach(removeRemotePlayer);
+  STATE.online = false;
+  STATE.connecting = false;
+  updateOnlineUI('🌐 Mode Lokal • Terputus dari ruang', false);
+}
+
+function removeRemotePlayer(pid) {
+  const rp = remotePlayers[pid];
+  if (!rp) return;
+  if (rp.mesh) scene.remove(rp.mesh);
+  if (rp.lbl) rp.lbl.remove();
+  if (rp.bubble) rp.bubble.remove();
+  if (rp.audioEl) { rp.audioEl.srcObject = null; rp.audioEl.remove(); }
+  if (rtcPeers[pid]) { try { rtcPeers[pid].close(); } catch (e) {} delete rtcPeers[pid]; }
+  delete remotePlayers[pid];
+  updateOnlineUI(STATE.online ? ('🟢 Online • Ruang ' + STATE.roomCode) : '🌐 Mode Lokal', STATE.online);
+}
+
+function connectOnline() {
+  if (STATE.online) return;
+  if (typeof mqtt === 'undefined') {
+    updateOnlineUI('⚠️ Pustaka jaringan belum termuat (cek koneksi internet)', false);
+    showToast('⚠️ Koneksi internet tidak tersedia');
+    return;
+  }
+  if (brokerIdx >= MQTT_BROKERS.length) {
+    STATE.connecting = false;
+    updateOnlineUI('⚠️ Semua jalur server diblokir jaringan ini. Coba ganti Wi-Fi/4G.', false);
+    showToast('⚠️ Jaringan memblokir port WebSocket. Coba ganti koneksi.');
+    return;
+  }
+  STATE.connecting = true;
+  const br = MQTT_BROKERS[brokerIdx];
+  updateOnlineUI(`🌐 Menghubungkan ke Ruang ${STATE.roomCode} (${br.name})...`, false);
+  try {
+    if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
+    mqttClient = mqtt.connect(br.url, {
+      clientId: STATE.clientId + '_' + Math.floor(Math.random() * 999),
+      keepalive: 25,
+      reconnectPeriod: 0,
+      connectTimeout: 4500
+    });
+    clearTimeout(connectTimer);
+    connectTimer = setTimeout(() => {
+      if (!STATE.online) {
+        try { mqttClient.end(true); } catch (e) {}
+        brokerIdx++;
+        connectOnline();
+      }
+    }, 4800);
+
+    mqttClient.on('connect', () => {
+      clearTimeout(connectTimer);
+      STATE.online = true;
+      STATE.connecting = false;
+      mqttClient.subscribe(getRoomTopic('pos'));
+      mqttClient.subscribe(getRoomTopic('chat'));
+      mqttClient.subscribe(getRoomTopic('leave'));
+      mqttClient.subscribe(getRoomTopic('rtc'));
+      updateOnlineUI(`🟢 Online (${br.name}) • Ruang ${STATE.roomCode}`, true);
+      showToast(`🟢 Terhubung ke Ruang ${STATE.roomCode}!`);
+      // Announce immediately
+      mqttClient.publish(getRoomTopic('pos'), JSON.stringify({
+        id: STATE.clientId, n: STATE.name,
+        x: Number(player.position.x.toFixed(1)), z: Number(player.position.z.toFixed(1)),
+        y: Number(playerYaw.toFixed(2)), h: STATE.head, tc: STATE.tunicColor, tk: STATE.talking ? 1 : 0
+      }));
+    });
+
+    mqttClient.on('error', () => {
+      if (!STATE.online) {
+        clearTimeout(connectTimer);
+        try { mqttClient.end(true); } catch (e) {}
+        brokerIdx++;
+        connectOnline();
+      }
+    });
+
+    mqttClient.on('message', (topic, pl) => {
       try {
-        const d = JSON.parse(pl.toString()); if (!d.id || d.id === STATE.clientId) return;
-        if (!remotePlayers[d.id]) {
-          const av = createCourierAvatar({ head: d.h || 'peci', tunic: d.tc || '#3B82A6' }); scene.add(av);
-          const lbl = document.createElement('div'); lbl.className = 'w-label'; lbl.textContent = d.n || 'Warga'; labelsLayer.appendChild(lbl);
-          remotePlayers[d.id] = { mesh: av, lbl, tx: d.x, tz: d.z, ty: d.y || 0 };
+        const d = JSON.parse(pl.toString());
+        if (!d.id || d.id === STATE.clientId) return;
+        if (topic.endsWith('/leave')) { removeRemotePlayer(d.id); return; }
+        if (topic.endsWith('/rtc')) { handleRtcSignal(d); return; }
+        if (topic.endsWith('/chat')) {
+          const rp = remotePlayers[d.id];
+          if (rp && d.txt) {
+            if (!rp.bubble) { rp.bubble = document.createElement('div'); rp.bubble.className = 'w-bubble'; labelsLayer.appendChild(rp.bubble); }
+            rp.bubble.textContent = d.txt; rp.bubble.style.opacity = '1';
+            clearTimeout(rp._bt); rp._bt = setTimeout(() => { if (rp.bubble) rp.bubble.style.opacity = '0'; }, 3600);
+          }
+          return;
         }
-        Object.assign(remotePlayers[d.id], { tx: d.x, tz: d.z, ty: d.y || 0 });
+        // Position heartbeat
+        const isNew = !remotePlayers[d.id];
+        if (isNew) {
+          const av = createCourierAvatar({ head: d.h || 'peci', tunic: d.tc || '#3B82A6' });
+          av.position.set(d.x || 0, 0, d.z || 12);
+          scene.add(av);
+          const lbl = document.createElement('div'); lbl.className = 'w-label'; lbl.textContent = d.n || 'Warga';
+          labelsLayer.appendChild(lbl);
+          remotePlayers[d.id] = { mesh: av, lbl, name: d.n || 'Warga', tx: d.x, tz: d.z, ty: d.y || 0, lastSeen: performance.now(), talking: !!d.tk, mutedByMe: false };
+          updateOnlineUI(`🟢 Online • Ruang ${STATE.roomCode}`, true);
+          if (STATE.voiceOn) ensurePeerConnection(d.id);
+        } else {
+          const rp = remotePlayers[d.id];
+          rp.tx = d.x; rp.tz = d.z; rp.ty = d.y || 0; rp.lastSeen = performance.now();
+          rp.talking = !!d.tk;
+          if (d.n) rp.name = d.n;
+          rp.lbl.textContent = (rp.talking ? '🔊 ' : '') + rp.name;
+          rp.lbl.classList.toggle('talking', rp.talking);
+        }
       } catch (e) {}
     });
+  } catch (e) {
+    brokerIdx++;
+    connectOnline();
+  }
+}
+
+window.addEventListener('beforeunload', () => {
+  if (mqttClient && STATE.online) {
+    try { mqttClient.publish(getRoomTopic('leave'), JSON.stringify({ id: STATE.clientId })); } catch (e) {}
+  }
+});
+
+/* === WEBRTC VOICE CALL (HT KAMPUNG PTT + OPEN MIC + SPATIAL AUDIO) === */
+function playHtBeep(freq, dur) {
+  try {
+    const ctx = voiceAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    voiceAudioCtx = ctx;
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch (e) {}
+}
+
+async function toggleVoiceCall() {
+  if (STATE.voiceOn) { stopVoiceCall(); return; }
+  if (!STATE.online) {
+    showToast('🌐 Gabung ruang mabar dulu untuk menyalakan suara!');
+    toggleOnlineConnection();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showToast('⚠️ Browser ini belum mendukung mikrofon WebRTC (wajib HTTPS).');
+    return;
+  }
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    STATE.voiceOn = true;
+    // Setup volume analyser for visual speaking indicator
+    try {
+      voiceAudioCtx = voiceAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const src = voiceAudioCtx.createMediaStreamSource(localStream);
+      micAnalyser = voiceAudioCtx.createAnalyser();
+      micAnalyser.fftSize = 256;
+      src.connect(micAnalyser);
+      micDataArr = new Uint8Array(micAnalyser.frequencyBinCount);
+    } catch (e) {}
+    applyMicTransmitState();
+    updateVoiceUI();
+    showToast(STATE.voiceMode === 'ptt' ? '🎙️ HT Kampung Aktif! Tahan tombol 🎙️ (atau V) untuk bicara.' : '🔊 Obrolan Bebas Aktif!');
+    Object.keys(remotePlayers).forEach(pid => ensurePeerConnection(pid));
+  } catch (err) {
+    showToast('⚠️ Izin mikrofon ditolak atau tidak ditemukan.');
+  }
+}
+
+function stopVoiceCall() {
+  STATE.voiceOn = false;
+  STATE.talking = false;
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  Object.keys(rtcPeers).forEach(pid => { try { rtcPeers[pid].close(); } catch (e) {} delete rtcPeers[pid]; });
+  updateVoiceUI();
+}
+
+function applyMicTransmitState() {
+  if (!localStream) return;
+  const shouldSend = STATE.voiceOn && (STATE.voiceMode === 'ptt' ? STATE.talking : !STATE.voiceMuted);
+  localStream.getAudioTracks().forEach(t => { t.enabled = shouldSend; });
+}
+
+function setVoiceMode(mode) {
+  STATE.voiceMode = mode;
+  STATE.talking = false;
+  STATE.voiceMuted = false;
+  document.getElementById('btn-mode-ptt').classList.toggle('active', mode === 'ptt');
+  document.getElementById('btn-mode-open').classList.toggle('active', mode === 'open');
+  applyMicTransmitState();
+  updateVoiceUI();
+}
+
+function setSpatialAudio(on) {
+  STATE.spatialAudio = !!on;
+  document.getElementById('btn-spatial-on').classList.toggle('active', STATE.spatialAudio);
+  document.getElementById('btn-spatial-off').classList.toggle('active', !STATE.spatialAudio);
+  showToast(STATE.spatialAudio ? '🎧 Mode Suara 3D Jarak Dekat aktif' : '📡 Mode HT 1 Kampung aktif');
+}
+
+function updateVoiceUI() {
+  const btn = document.getElementById('btn-voice-toggle');
+  const badge = document.getElementById('voice-state-badge');
+  const htBtn = document.getElementById('ht-btn');
+  const htIco = document.getElementById('ht-ico');
+  const htLbl = document.getElementById('ht-lbl');
+  if (btn) {
+    btn.textContent = STATE.voiceOn ? '🔇 Matikan Suara' : '🎙️ Aktifkan Suara';
+    btn.classList.toggle('danger', STATE.voiceOn);
+  }
+  if (badge) {
+    badge.textContent = !STATE.voiceOn ? 'Nonaktif' : (STATE.voiceMode === 'ptt' ? (STATE.talking ? '🔴 Mengirim Suara' : '🟢 Siaga HT') : (STATE.voiceMuted ? '🔇 Dibisukan' : '🟢 Open Mic'));
+  }
+  if (htBtn) {
+    htBtn.classList.toggle('show', STATE.voiceOn);
+    htBtn.classList.toggle('talking', STATE.voiceOn && ((STATE.voiceMode === 'ptt' && STATE.talking) || (STATE.voiceMode === 'open' && !STATE.voiceMuted)));
+    htBtn.classList.toggle('muted', STATE.voiceOn && STATE.voiceMode === 'open' && STATE.voiceMuted);
+  }
+  if (htIco && htLbl) {
+    if (STATE.voiceMode === 'ptt') {
+      htIco.textContent = STATE.talking ? '📡' : '🎙️';
+      htLbl.textContent = STATE.talking ? 'BICARA' : 'TAHAN';
+    } else {
+      htIco.textContent = STATE.voiceMuted ? '🔇' : '🔊';
+      htLbl.textContent = STATE.voiceMuted ? 'MUTE' : 'MIC ON';
+    }
+  }
+}
+
+function htPressStart(e) {
+  if (e) e.preventDefault();
+  if (!STATE.voiceOn) return;
+  if (STATE.voiceMode === 'open') {
+    STATE.voiceMuted = !STATE.voiceMuted;
+    applyMicTransmitState();
+    updateVoiceUI();
+    playHtBeep(STATE.voiceMuted ? 380 : 660, 0.08);
+    return;
+  }
+  STATE.talking = true;
+  applyMicTransmitState();
+  updateVoiceUI();
+  playHtBeep(880, 0.07);
+}
+
+function htPressEnd(e) {
+  if (e) e.preventDefault();
+  if (!STATE.voiceOn || STATE.voiceMode !== 'ptt' || !STATE.talking) return;
+  STATE.talking = false;
+  applyMicTransmitState();
+  updateVoiceUI();
+  playHtBeep(520, 0.06);
+}
+
+function htKeyDown() { if (STATE.voiceOn && STATE.voiceMode === 'ptt') htPressStart(); }
+function htKeyUp() { if (STATE.voiceOn && STATE.voiceMode === 'ptt') htPressEnd(); }
+
+function sendRtcSignal(to, payload) {
+  if (!mqttClient || !STATE.online) return;
+  mqttClient.publish(getRoomTopic('rtc'), JSON.stringify({ id: STATE.clientId, to, ...payload }));
+}
+
+function ensurePeerConnection(pid) {
+  if (rtcPeers[pid] || !localStream) return rtcPeers[pid];
+  const pc = new RTCPeerConnection(RTC_CONFIG);
+  rtcPeers[pid] = pc;
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  pc.onicecandidate = ev => {
+    if (ev.candidate) sendRtcSignal(pid, { type: 'ice', cand: ev.candidate });
+  };
+  pc.ontrack = ev => {
+    const rp = remotePlayers[pid];
+    if (!rp) return;
+    if (!rp.audioEl) {
+      const a = document.createElement('audio');
+      a.autoplay = true; a.playsInline = true; a.muted = !!rp.mutedByMe;
+      document.body.appendChild(a);
+      rp.audioEl = a;
+    }
+    rp.audioEl.srcObject = ev.streams[0];
+    rp.audioEl.play().catch(() => {});
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+      delete rtcPeers[pid];
+    }
+  };
+  // Deterministic offerer avoids glare
+  if (STATE.clientId < pid) {
+    pc.createOffer().then(offer => pc.setLocalDescription(offer)).then(() => {
+      sendRtcSignal(pid, { type: 'offer', sdp: pc.localDescription });
+    }).catch(() => {});
+  } else {
+    sendRtcSignal(pid, { type: 'ready' });
+  }
+  return pc;
+}
+
+async function handleRtcSignal(d) {
+  if (d.to && d.to !== STATE.clientId) return;
+  if (!STATE.voiceOn || !localStream) return;
+  const pid = d.id;
+  const pc = rtcPeers[pid] || ensurePeerConnection(pid);
+  if (!pc) return;
+  try {
+    if (d.type === 'ready' && STATE.clientId < pid) {
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      sendRtcSignal(pid, { type: 'offer', sdp: pc.localDescription });
+    } else if (d.type === 'offer') {
+      await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      sendRtcSignal(pid, { type: 'answer', sdp: pc.localDescription });
+    } else if (d.type === 'answer') {
+      await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+    } else if (d.type === 'ice' && d.cand) {
+      await pc.addIceCandidate(new RTCIceCandidate(d.cand));
+    }
   } catch (e) {}
 }
 
@@ -2048,12 +2666,26 @@ function animate() {
   if (playerBubble && playerBubble.style.opacity !== '0') {
     const p = proj(player.position, 2.65); if (p) { playerBubble.style.left = p.x + 'px'; playerBubble.style.top = p.y + 'px'; }
   }
-  Object.values(remotePlayers).forEach(rp => {
+  const nowMs = performance.now();
+  Object.entries(remotePlayers).forEach(([pid, rp]) => {
+    if (nowMs - (rp.lastSeen || nowMs) > 12000) { removeRemotePlayer(pid); return; }
     rp.mesh.position.x += (rp.tx - rp.mesh.position.x) * Math.min(1, dt * 8);
     rp.mesh.position.z += (rp.tz - rp.mesh.position.z) * Math.min(1, dt * 8);
     rp.mesh.rotation.y = rp.ty;
     const p = STATE.started ? proj(rp.mesh.position) : null;
     if (p) { rp.lbl.style.left = p.x + 'px'; rp.lbl.style.top = p.y + 'px'; rp.lbl.style.opacity = '1'; } else rp.lbl.style.opacity = '0';
+    if (rp.bubble && rp.bubble.style.opacity !== '0') {
+      const bp = proj(rp.mesh.position, 2.65);
+      if (bp) { rp.bubble.style.left = bp.x + 'px'; rp.bubble.style.top = bp.y + 'px'; }
+    }
+    if (rp.audioEl && !rp.mutedByMe) {
+      if (STATE.spatialAudio) {
+        const dist = Math.hypot(player.position.x - rp.mesh.position.x, player.position.z - rp.mesh.position.z);
+        rp.audioEl.volume = Math.max(0.04, Math.min(1, 1 - dist / 45));
+      } else {
+        rp.audioEl.volume = 1;
+      }
+    }
   });
 
   if (el - lastCheck > 0.4 && STATE.started) {
@@ -2066,14 +2698,25 @@ function animate() {
     document.getElementById('loc-name').textContent = `#${bestG.num} ${bestG.name}`;
     drawMinimap();
   }
-  if (mqttClient && STATE.online && el - lastSync > 0.35) {
+  if (mqttClient && STATE.online && el - lastSync > 0.32) {
     lastSync = el;
-    mqttClient.publish('almuttaqin/rt05/v8/pos', JSON.stringify({ id: STATE.clientId, n: STATE.name, x: Number(player.position.x.toFixed(1)), z: Number(player.position.z.toFixed(1)), y: Number(playerYaw.toFixed(2)), h: STATE.head, tc: STATE.tunicColor }));
+    let isSpeaking = STATE.voiceOn && (STATE.voiceMode === 'ptt' ? STATE.talking : !STATE.voiceMuted);
+    if (isSpeaking && STATE.voiceMode === 'open' && micAnalyser && micDataArr) {
+      micAnalyser.getByteFrequencyData(micDataArr);
+      let avg = 0; for (let i = 0; i < micDataArr.length; i++) avg += micDataArr[i];
+      isSpeaking = (avg / micDataArr.length) > 12;
+    }
+    mqttClient.publish(getRoomTopic('pos'), JSON.stringify({
+      id: STATE.clientId, n: STATE.name,
+      x: Number(player.position.x.toFixed(1)), z: Number(player.position.z.toFixed(1)),
+      y: Number(playerYaw.toFixed(2)), h: STATE.head, tc: STATE.tunicColor, tk: isSpeaking ? 1 : 0
+    }));
   }
   renderer.render(scene, camera);
 }
 
 window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+initRoomCodeFromUrl();
 setTimeout(loadEmbeddedMusholla, 60);
 animate();
 </script>
