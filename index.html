@@ -440,7 +440,7 @@
 
   <div class="hud-tr">
     <button class="online-pill" id="btn-online-pill" onclick="toggleDrawer('drawer-mabar')" title="Mabar Online &amp; HT Suara"><span class="dot"></span><span class="txt" id="online-pill-txt">Lokal</span></button>
-    <button class="cam-pill" id="btn-cam" onclick="cycleCamMode()" title="Ganti Mode Kamera (C)">👁️ FPP</button>
+    <button class="cam-pill" id="btn-cam" onclick="cycleCamMode()" title="Ganti Mode Kamera (C)">🎥 Abeto</button>
     <button class="icon-btn" id="btn-time" title="Ganti Waktu (Pagi / Senja / Malam)" onclick="cycleTimeOfDay()">☀️</button>
     <button class="icon-btn on" id="btn-sat" title="Ganti Peta Satelit Nyata / Diorama" onclick="toggleSatMode()">🛰️</button>
     <button class="icon-btn on" id="btn-map" title="Radar Denah RT 05" onclick="toggleMinimap()">🗺️</button>
@@ -1997,20 +1997,26 @@ renderKavling();
 // CONTROLS, AUDIO, UI & LIVE OFFICIAL RT 05 RADAR
 // =========================================================================
 const keys = {}; let joyVec = { x: 0, y: 0 };
-let camMode = 'fpp'; // 'fpp' (default), 'tpp', 'drone'
-let camYaw = 0, camPitch = 0.03, camDist = 6.2, isDragging = false, lastPtr = { x: 0, y: 0 };
+// =========================================================================
+// V16 MESSENGER ABETO 1:1 CAMERA ENGINE (COZY DIORAMA FOLLOW + AUTO-CENTER + SPRING-ARM)
+// =========================================================================
+let camMode = 'tpp'; // Abeto default: cozy 3rd-person follow
+let camYaw = 0, camYawTarget = 0, camPitch = 0.42, camPitchTarget = 0.42;
+let camDist = 8.4, camDistTarget = 8.4, camCurDist = 8.4;
+let isDragging = false, lastPtr = { x: 0, y: 0 }, lastManualOrbit = -10;
 let velY = 0, isGrounded = true, playerYaw = Math.PI, walkCycle = 0, blinkTimer = 3.0;
-const camTarget = new THREE.Vector3(0, 1.68, 9.2);
+const camTarget = new THREE.Vector3(0, 1.8, 9.2);
+const camLookAhead = new THREE.Vector3(0, 0, 0);
 const CAM_MODES = [
-  { id: 'fpp',   label: '👁️ FPP',   name: 'FPP (Mata Pertama)', fov: 62, dist: 0,    pitch: 0.03 },
-  { id: 'tpp',   label: '🎥 TPP',   name: 'TPP (Ikut Belakang)', fov: 50, dist: 6.4,  pitch: 0.28 },
-  { id: 'drone', label: '🛸 Drone', name: 'Drone (Denah 3D)',    fov: 44, dist: 21.0, pitch: 0.66 }
+  { id: 'tpp',   label: '🎥 Abeto', name: 'Abeto Follow (3rd Person)', fov: 46, dist: 8.4,  pitch: 0.42 },
+  { id: 'fpp',   label: '👁️ FPP',   name: 'FPP (Mata Pertama)',        fov: 60, dist: 0,    pitch: 0.03 },
+  { id: 'drone', label: '🛸 Drone', name: 'Drone (Denah 3D)',          fov: 44, dist: 21.0, pitch: 0.66 }
 ];
 function setCamMode(modeId, silent = false) {
   const m = CAM_MODES.find(x => x.id === modeId) || CAM_MODES[0];
   camMode = m.id;
-  camPitch = m.pitch;
-  if (m.dist > 0) camDist = m.dist;
+  camPitch = camPitchTarget = m.pitch;
+  if (m.dist > 0) camDist = camDistTarget = camCurDist = m.dist;
   camera.fov = m.fov;
   camera.updateProjectionMatrix();
   player.visible = (camMode !== 'fpp');
@@ -2042,19 +2048,20 @@ window.addEventListener('keyup', e => {
 canvas.addEventListener('pointerdown', e => { isDragging = true; lastPtr = { x: e.clientX, y: e.clientY }; });
 window.addEventListener('pointermove', e => {
   if (!isDragging || !STATE.started) return;
-  const sens = camMode === 'fpp' ? 0.0042 : 0.0052;
-  camYaw -= (e.clientX - lastPtr.x) * sens;
+  const sens = camMode === 'fpp' ? 0.0042 : 0.0048;
+  camYawTarget -= (e.clientX - lastPtr.x) * sens;
   if (camMode === 'fpp') {
-    camPitch = Math.max(-0.55, Math.min(0.65, camPitch - (e.clientY - lastPtr.y) * 0.0036));
+    camPitchTarget = Math.max(-0.55, Math.min(0.65, camPitchTarget - (e.clientY - lastPtr.y) * 0.0036));
   } else {
-    camPitch = Math.max(0.16, Math.min(1.08, camPitch + (e.clientY - lastPtr.y) * 0.0042));
+    camPitchTarget = Math.max(0.20, Math.min(1.05, camPitchTarget + (e.clientY - lastPtr.y) * 0.0038));
   }
+  lastManualOrbit = clock.getElapsedTime();
   lastPtr = { x: e.clientX, y: e.clientY };
 });
 window.addEventListener('pointerup', () => { isDragging = false; });
 canvas.addEventListener('wheel', e => {
   if (camMode === 'fpp') return;
-  camDist = Math.max(4.5, Math.min(30, camDist + e.deltaY * 0.01));
+  camDistTarget = Math.max(4.8, Math.min(28, camDistTarget + e.deltaY * 0.01));
 }, { passive: true });
 
 const joyZone = document.getElementById('joy-zone'), joyKnob = document.getElementById('joy-knob');
@@ -2905,11 +2912,14 @@ function animate() {
   }
 
   if (!STATE.started) {
-    const a = el * 0.14; camera.position.set(Math.sin(a) * 18, 6.2, 5 + Math.cos(a) * 18); camera.lookAt(0, 2.6, -3.8);
+    const a = el * 0.12; camera.position.set(Math.sin(a) * 18, 6.8, 5 + Math.cos(a) * 18); camera.lookAt(0, 2.6, -3.8);
   } else if (camMode === 'fpp') {
+    const damp = 1 - Math.exp(-dt * 14);
+    camYaw += (camYawTarget - camYaw) * damp;
+    camPitch += (camPitchTarget - camPitch) * damp;
     const bob = (ml > 0.05 && isGrounded) ? Math.sin(walkCycle) * 0.055 : Math.sin(el * 1.8) * 0.012;
     const eyePos = new THREE.Vector3(player.position.x, player.position.y + 1.66 + bob, player.position.z);
-    camera.position.lerp(eyePos, Math.min(1, dt * 18));
+    camera.position.lerp(eyePos, 1 - Math.exp(-dt * 18));
     const lookDir = new THREE.Vector3(
       -Math.sin(camYaw) * Math.cos(camPitch),
       Math.sin(camPitch),
@@ -2917,18 +2927,72 @@ function animate() {
     );
     camera.lookAt(camera.position.clone().add(lookDir));
   } else {
-    const hOff = camMode === 'tpp' ? 1.78 : 1.95;
-    camTarget.lerp(new THREE.Vector3(player.position.x, player.position.y + hOff, player.position.z), Math.min(1, dt * 10));
+    // Abeto 1:1 Automated Gentle Camera Centering behind courier when walking
+    if (camMode === 'tpp' && ml > 0.15 && !isDragging && (el - lastManualOrbit > 1.6)) {
+      const idealYaw = playerYaw + Math.PI;
+      let diff = idealYaw - camYawTarget;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      camYawTarget += diff * Math.min(1, dt * 1.45);
+    }
+
+    // Exponentially-damped inertia orbit & zoom (silky Abeto feel at any FPS)
+    const rotDamp = 1 - Math.exp(-dt * 10.5);
+    camYaw += (camYawTarget - camYaw) * rotDamp;
+    camPitch += (camPitchTarget - camPitch) * rotDamp;
+    camDist += (camDistTarget - camDist) * (1 - Math.exp(-dt * 8.5));
+
+    // Spring-damped Look-Ahead target in movement direction
+    const leadMag = (camMode === 'tpp' && ml > 0.08) ? 1.55 : 0.0;
+    const desiredLeadX = Math.sin(playerYaw) * leadMag;
+    const desiredLeadZ = Math.cos(playerYaw) * leadMag;
+    const leadDamp = 1 - Math.exp(-dt * 4.2);
+    camLookAhead.x += (desiredLeadX - camLookAhead.x) * leadDamp;
+    camLookAhead.z += (desiredLeadZ - camLookAhead.z) * leadDamp;
+
+    const hOff = camMode === 'tpp' ? 1.62 : 1.95;
+    const tgtDampXZ = 1 - Math.exp(-dt * 9.0);
+    const tgtDampY  = 1 - Math.exp(-dt * 5.8);
+    camTarget.x += (player.position.x + camLookAhead.x - camTarget.x) * tgtDampXZ;
+    camTarget.z += (player.position.z + camLookAhead.z - camTarget.z) * tgtDampXZ;
+    camTarget.y += (player.position.y + hOff - camTarget.y) * tgtDampY;
+
+    // Smart Wall / House Collision Spring-Arm (prevents houses blocking the courier in narrow RT 05 gangs!)
+    let safeDist = camDist;
+    if (camMode === 'tpp' && typeof colliders !== 'undefined') {
+      const dirX = Math.sin(camYaw) * Math.cos(camPitch);
+      const dirZ = Math.cos(camYaw) * Math.cos(camPitch);
+      for (let s = 1; s <= 6; s++) {
+        const probeD = (camDist * s) / 6;
+        const px = camTarget.x + dirX * probeD;
+        const pz = camTarget.z + dirZ * probeD;
+        let hit = false;
+        for (let ci = 0; ci < colliders.length; ci++) {
+          const c = colliders[ci];
+          if (Math.hypot(px - c.x, pz - c.z) < c.r + 0.55) { hit = true; break; }
+        }
+        if (hit) { safeDist = Math.max(3.6, probeD - 0.65); break; }
+      }
+    }
+    const distRate = safeDist < camCurDist ? 16.0 : 5.5;
+    camCurDist += (safeDist - camCurDist) * (1 - Math.exp(-dt * distRate));
+
+    // Velocity-driven subtle FOV breathing (46° idle -> 50.5° brisk run)
+    const baseFov = camMode === 'tpp' ? 46 : 44;
+    const wantFov = baseFov + (camMode === 'tpp' && ml > 0.1 ? 4.2 : 0);
+    if (Math.abs(camera.fov - wantFov) > 0.04) {
+      camera.fov += (wantFov - camera.fov) * (1 - Math.exp(-dt * 4.5));
+      camera.updateProjectionMatrix();
+    }
+
     const desired = new THREE.Vector3(
-      camTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-      camTarget.y + Math.sin(camPitch) * camDist,
-      camTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+      camTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * camCurDist,
+      camTarget.y + Math.sin(camPitch) * camCurDist,
+      camTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * camCurDist
     );
-    camera.position.lerp(desired, Math.min(1, dt * 10));
+    camera.position.lerp(desired, 1 - Math.exp(-dt * 11.5));
     camera.lookAt(camTarget);
   }
-  sunLight.position.set(player.position.x + 42, 62, player.position.z + 36);
-  sunLight.target.position.set(player.position.x, 0, player.position.z);
 
   npcs.forEach(n => {
     n.mesh.userData.bodyRig.position.y = Math.sin(el * 2.4 + n.phase) * 0.04;
