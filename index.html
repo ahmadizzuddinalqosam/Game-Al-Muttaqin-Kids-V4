@@ -733,9 +733,10 @@ scene.add(skyDome);
   et.dispose(); pmrem.dispose();
 })();
 
-const hemiLight = new THREE.HemisphereLight(0xC9E0F2, 0x7A6E5A, 0.48);
+scene.fog = new THREE.FogExp2(0xCFE4F2, 0.0022);
+const hemiLight = new THREE.HemisphereLight(0x9ED0F6, 0x6B5842, 0.62);
 scene.add(hemiLight);
-const sunLight = new THREE.DirectionalLight(0xFFECC8, 1.15);
+const sunLight = new THREE.DirectionalLight(0xFFE4B5, 1.42);
 sunLight.position.set(48, 66, 42);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
@@ -833,10 +834,10 @@ function makeSignTex(line1, line2, bg = '#126E4B', border = '#FFFFFF') {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
   ctx.strokeStyle = border; ctx.lineWidth = 8; ctx.strokeRect(8, 8, 496, 112);
-  ctx.fillStyle = '#FFFDF8'; ctx.font = 'bold 34px Plus Jakarta Sans, sans-serif';
-  ctx.textAlign = 'center'; ctx.fillText(line1, 256, 58);
-  ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 21px Plus Jakarta Sans, sans-serif';
-  ctx.fillText(line2, 256, 95);
+  ctx.fillStyle = '#FFFDF8'; ctx.font = 'bold 30px Plus Jakarta Sans, sans-serif';
+  ctx.textAlign = 'center'; ctx.fillText(line1, 256, 56, 464);
+  ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 19px Plus Jakarta Sans, sans-serif';
+  ctx.fillText(line2, 256, 94, 464);
   const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
 }
 
@@ -870,7 +871,24 @@ RT05.poly.forEach(([px, pz], idx) => {
   else rtShape.lineTo(px, -pz);
 });
 rtShape.closePath();
-const rtPadMat = new THREE.MeshStandardMaterial({ color: 0x74875E, roughness: 0.96, transparent: true, opacity: 0.16 });
+function makeKampungPadTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#B8B09E'; x.fillRect(0, 0, 512, 512);
+  // Subtle concrete/paving courtyard & natural tropical earth patches
+  for (let i = 0; i < 600; i++) {
+    x.fillStyle = i % 3 === 0 ? 'rgba(130,145,105,0.22)' : i % 3 === 1 ? 'rgba(92,86,76,0.12)' : 'rgba(235,228,214,0.14)';
+    x.beginPath(); x.arc(Math.random()*512, Math.random()*512, 6 + Math.random()*22, 0, Math.PI*2); x.fill();
+  }
+  x.strokeStyle = 'rgba(72,66,58,0.14)'; x.lineWidth = 1.5;
+  for (let g = 0; g < 512; g += 64) {
+    x.beginPath(); x.moveTo(g, 0); x.lineTo(g, 512); x.stroke();
+    x.beginPath(); x.moveTo(0, g); x.lineTo(512, g); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.18, 0.18); t.encoding = THREE.sRGBEncoding; return t;
+}
+const kampungPadTex = makeKampungPadTex();
+const rtPadMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, map: kampungPadTex, roughness: 0.94, transparent: true, opacity: 0.96 });
 const rtPad = new THREE.Mesh(new THREE.ShapeGeometry(rtShape), rtPadMat);
 rtPad.rotation.x = -Math.PI / 2; rtPad.position.y = 0.02; rtPad.receiveShadow = true;
 scene.add(rtPad);
@@ -881,7 +899,7 @@ const surroundingGroup = new THREE.Group();
 (() => {
   const n = REAL_SURROUNDING.length;
   const wallGeo = new THREE.BoxGeometry(1, 1, 1);
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xECE5D8, roughness: 0.88, metalness: 0.04 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xF4EFE6, map: makeHouseFacadeTex(), roughness: 0.86, metalness: 0.04 });
   const roofBoxGeo = new THREE.BoxGeometry(1, 0.35, 1);
   const roofPyrGeo = new THREE.ConeGeometry(0.72, 1.35, 4);
   roofPyrGeo.rotateY(Math.PI / 4);
@@ -961,16 +979,16 @@ function toggleSatMode() {
   const btn = document.getElementById('btn-sat');
   if (STATE.satMode) {
     groundMat.map = satTex || meadowTex;
-    rtPadMat.opacity = 0.16;
+    rtPadMat.opacity = 0.22;
     surroundingGroup.visible = true;
     if (btn) btn.classList.add('on');
-    showToast('🛰️ Mode Satelit Nyata RT 05/RW 02 Rawa Buaya aktif');
+    showToast('🛰️ Lantai Satelit Asli RT 05 aktif (cocok untuk Mode Drone)');
   } else {
     groundMat.map = meadowTex;
-    rtPadMat.opacity = 1.0;
+    rtPadMat.opacity = 0.96;
     surroundingGroup.visible = false;
     if (btn) btn.classList.remove('on');
-    showToast('🎨 Mode Diorama Kampung klasik aktif');
+    showToast('🏘️ Lantai Kampung Tajam aktif (Minimap tetap Satelit Asli)');
   }
   groundMat.needsUpdate = true;
   rtPadMat.needsUpdate = true;
@@ -1666,6 +1684,7 @@ const grassInst = new THREE.InstancedMesh(grassGeo, grassMat, 900);
 for (let i = 0; i < 900; i++) {
   const gx = -30 + ((Math.sin(i * 45.16) * 43758.5 % 1 + 1) % 1) * 145;
   const gz = -102 + ((Math.cos(i * 91.73) * 43758.5 % 1 + 1) % 1) * 165;
+  if (Math.hypot(gx, gz) < 16 || (Math.abs(gx) < 3.4 && gz > -20 && gz < 20)) continue;
   dummy.position.set(gx, 0, gz); dummy.rotation.set(0, (i * 1.7) % 6.28, 0);
   const sc = 0.7 + (i % 4) * 0.2; dummy.scale.set(sc, sc, sc); dummy.updateMatrix();
   grassInst.setMatrixAt(i, dummy.matrix);
