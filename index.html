@@ -363,14 +363,14 @@
     border: 1.5px solid #4ADE80 !important;
   }
   @media (max-width: 600px) {
-    .hud-tl { max-width: calc(100vw - 210px); left: 8px; top: 10px; }
-    .hud-tr { right: 8px; top: 10px; gap: 4px; }
-    .hud-tr .icon-btn { width: 30px; height: 30px; font-size: 13px; }
+    .hud-tl { max-width: calc(100vw - 224px); left: 8px; top: 10px; }
+    .hud-tr { right: 8px; top: 10px; gap: 3px; }
+    .hud-tr .icon-btn { width: 28px; height: 28px; font-size: 12.5px; }
     .hud-tr #btn-tp { display: none; }
-    .hud-tr .cam-pill { padding: 4px 7px; font-size: 10.5px; height: 30px; }
-    .online-pill { width: 30px; height: 30px; padding: 0; justify-content: center; }
+    .hud-tr .cam-pill { padding: 4px 6px; font-size: 10px; height: 28px; }
+    .online-pill { width: 28px; height: 28px; padding: 0; justify-content: center; }
     .online-pill span.txt { display: none; }
-    .pill-loc { padding: 6px 9px; font-size: 10.5px; gap: 5px; }
+    .pill-loc { padding: 6px 8px; font-size: 10px; gap: 4px; }
     #ht-btn { width: 58px; height: 58px; right: 12px; bottom: 138px; font-size: 9px; }
   }
 
@@ -384,7 +384,7 @@
 
 <!-- INTRO SCREEN -->
 <div id="intro-screen">
-  <div class="intro-badge"><span class="dot"></span>Denah Resmi RT 05 / RW 02 • 32 Gang Asli Rawa Buaya</div>
+  <div class="intro-badge"><span class="dot"></span>Satelit Nyata RT 05 / RW 02 • 32 Gang Asli Rawa Buaya</div>
   <div class="intro-hero">
     <h1 class="intro-title">Kurir Kebaikan RT 05</h1>
     <p class="intro-sub">Jelajahi 32 gang asli RT 05/RW 02 Rawa Buaya berpusat di Musholla Al-Muttaqin (#10 Gang Mushola). Antar amanah ke Warung Giman, Gang Bakso, Klinik, hingga Dermaga Kali Mookervaart.</p>
@@ -442,6 +442,7 @@
     <button class="online-pill" id="btn-online-pill" onclick="toggleDrawer('drawer-mabar')" title="Mabar Online &amp; HT Suara"><span class="dot"></span><span class="txt" id="online-pill-txt">Lokal</span></button>
     <button class="cam-pill" id="btn-cam" onclick="cycleCamMode()" title="Ganti Mode Kamera (C)">👁️ FPP</button>
     <button class="icon-btn" id="btn-time" title="Ganti Waktu (Pagi / Senja / Malam)" onclick="cycleTimeOfDay()">☀️</button>
+    <button class="icon-btn on" id="btn-sat" title="Ganti Peta Satelit Nyata / Diorama" onclick="toggleSatMode()">🛰️</button>
     <button class="icon-btn on" id="btn-map" title="Radar Denah RT 05" onclick="toggleMinimap()">🗺️</button>
     <button class="icon-btn" id="btn-bgm" title="Musik Lo-Fi Santai" onclick="toggleAudio()">🔇</button>
     <button class="icon-btn" id="btn-tp" title="Daftar 32 Gang & Landmark RT 05" onclick="toggleDrawer('drawer-tp')">🧭</button>
@@ -839,20 +840,141 @@ function makeSignTex(line1, line2, bg = '#126E4B', border = '#FFFFFF') {
   const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
 }
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), toonMat(0xFFFFFF, { map: makeMeadowTex(), rim: 0 }));
+const meadowTex = makeMeadowTex();
+let satTex = null;
+STATE.satMode = true;
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, map: meadowTex, roughness: 0.95, metalness: 0.02 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), groundMat);
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
 scene.add(ground);
 
-// Official RT 05 Territory Base Pad (warm sunlit neighborhood turf matching official KML polygon!)
+// Load 1:1 calibrated real Esri World Imagery satellite map of RT 05/RW 02 Rawa Buaya (420m x 420m)
+const satImgEl = new Image();
+satImgEl.crossOrigin = 'anonymous';
+satImgEl.onload = () => {
+  satTex = new THREE.Texture(satImgEl);
+  satTex.encoding = THREE.sRGBEncoding;
+  satTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  satTex.needsUpdate = true;
+  if (STATE.satMode) {
+    groundMat.map = satTex;
+    groundMat.needsUpdate = true;
+  }
+};
+satImgEl.src = './rt05_satelit_real.jpg';
+
+// Official RT 05 Territory Base Pad (translucent highlight in Satellite Mode, solid turf in Diorama Mode)
 const rtShape = new THREE.Shape();
 RT05.poly.forEach(([px, pz], idx) => {
   if (idx === 0) rtShape.moveTo(px, -pz);
   else rtShape.lineTo(px, -pz);
 });
 rtShape.closePath();
-const rtPad = new THREE.Mesh(new THREE.ShapeGeometry(rtShape), toonMat(0x74875E, { roughness: 0.96 }));
+const rtPadMat = new THREE.MeshStandardMaterial({ color: 0x74875E, roughness: 0.96, transparent: true, opacity: 0.16 });
+const rtPad = new THREE.Mesh(new THREE.ShapeGeometry(rtShape), rtPadMat);
 rtPad.rotation.x = -Math.PI / 2; rtPad.position.y = 0.02; rtPad.receiveShadow = true;
 scene.add(rtPad);
+
+// V12 REAL-WORLD SURROUNDING RAWA BUAYA BUILDINGS (280 real OSM footprints + satellite-sampled roof colors)
+const REAL_SURROUNDING = [[138.0,-42.2,70.1,53.3,7.4,"#bab6a2",0],[-165.7,-27.9,37.7,75.5,7.4,"#dfd1b8",0],[-33.2,-11.1,14.8,9.8,5.6,"#6c6b5a",1],[-29.3,-20.3,16.0,7.8,5.6,"#595a47",1],[-24.0,-1.0,7.8,5.3,5.3,"#bb7f64",1],[-23.6,12.7,6.2,6.6,5.3,"#6a5545",1],[-182.9,126.5,41.0,119.4,7.4,"#d3c7b3",0],[-33.6,-2.5,7.4,5.7,5.3,"#6c6757",1],[-30.6,12.1,4.5,6.2,4.5,"#615b49",1],[-23.8,22.1,3.3,5.7,3.6,"#4e4b3a",1],[-32.8,18.7,9.0,3.7,3.6,"#916e5b",1],[-37.5,10.5,6.2,6.2,5.3,"#5d5841",1],[-33.2,23.6,8.2,3.7,3.6,"#856046",1],[-26.2,29.9,3.3,4.9,3.6,"#96a48c",1],[-22.1,-37.5,5.7,3.7,5.3,"#77796c",1],[-33.6,29.1,6.6,4.1,4.5,"#f4f3e2",1],[-32.6,-36.5,6.2,10.7,3.6,"#825a3e",1],[-50.9,-4.9,9.8,9.0,5.3,"#d6dbcf",1],[-43.3,15.4,2.9,7.8,3.6,"#463d2e",1],[-32.4,36.5,7.4,4.1,5.3,"#525851",1],[-29.5,43.7,10.7,6.2,5.3,"#97674b",1],[-41.2,28.5,2.9,7.8,4.5,"#555146",1],[-48.0,-19.5,3.3,7.8,3.6,"#484c3b",1],[-50.9,11.5,5.7,3.3,4.5,"#575945",1],[-50.2,17.4,7.0,3.7,4.5,"#737163",1],[-39.0,-34.7,3.3,3.7,3.6,"#a76f50",1],[-51.3,-37.5,7.4,17.6,5.6,"#654932",1],[-48.2,23.0,4.5,2.5,5.3,"#43473a",1],[-45.5,-30.4,2.5,7.4,4.5,"#423725",1],[-28.7,-47.0,4.9,2.9,3.6,"#5d6255",1],[-55.0,-21.5,7.4,7.8,4.5,"#4d483a",1],[-47.6,28.5,5.7,2.9,3.6,"#555243",1],[-39.2,41.2,2.9,7.8,3.6,"#313b28",1],[-38.3,-41.4,3.7,4.1,5.3,"#663825",1],[-59.7,14.4,6.2,11.5,3.6,"#48433a",1],[-31.0,53.7,7.8,9.8,4.5,"#5f5d49",1],[-47.2,35.3,7.4,4.9,4.5,"#666e55",1],[-27.9,-52.3,6.6,4.5,5.3,"#595e4e",1],[-59.5,-11.5,2.5,8.2,5.3,"#505044",1],[-43.7,-43.3,2.9,7.8,5.3,"#4b2f24",1],[-61.7,4.9,7.8,2.5,4.5,"#8f866e",1],[-67.7,-3.9,9.8,9.4,5.3,"#767260",1],[-47.8,42.7,9.4,4.1,4.5,"#9b9b8c",1],[-9.0,69.7,10.7,10.7,5.6,"#626755",1],[-59.7,25.0,3.7,4.1,4.5,"#655948",1],[-25.4,-62.8,7.4,6.6,4.5,"#5e6352",1],[-58.0,34.2,8.6,4.5,4.5,"#838270",1],[-68.1,-16.4,9.0,7.4,5.3,"#8f907e",1],[-39.0,54.3,2.5,7.8,3.6,"#595848",1],[-63.6,-22.8,5.7,4.5,3.6,"#716f5f",1],[-31.4,67.7,10.3,10.7,5.6,"#565948",1],[-68.1,9.6,6.6,3.7,4.5,"#5d4e3c",1],[-33.6,-59.7,4.9,3.7,5.3,"#404133",1],[22.1,66.0,5.7,5.7,4.5,"#716650",1],[-41.2,-55.6,2.9,7.0,5.3,"#5f6756",1],[-43.9,54.3,3.3,6.2,5.3,"#646051",1],[-51.3,48.2,7.4,3.7,4.5,"#635e4d",1],[-68.9,17.8,5.7,5.3,3.6,"#636250",1],[-58.0,41.2,4.5,6.2,4.5,"#7d7e6c",1],[-67.5,25.8,6.2,4.9,5.3,"#413929",1],[-63.6,-32.4,5.7,2.5,3.6,"#665848",1],[8.2,73.6,6.6,7.0,3.6,"#cfd0c4",1],[-63.2,-39.2,7.4,6.2,3.6,"#66634e",1],[-82.9,-11.9,13.1,14.8,5.6,"#51514a",1],[-51.3,54.8,7.4,7.0,4.5,"#4e3e2f",1],[-25.2,-69.3,6.2,4.9,4.5,"#515444",1],[-18.7,71.8,5.3,5.7,4.5,"#616851",1],[19.5,74.4,7.8,8.6,4.5,"#a87759",1],[-67.7,33.4,5.7,6.2,5.3,"#65614c",1],[-74.4,3.7,7.8,2.5,3.6,"#787864",1],[-52.3,-56.8,7.8,7.0,3.6,"#585d4c",1],[-63.2,-44.7,8.2,4.1,3.6,"#6b6b59",1],[-61.1,53.3,8.2,10.7,5.3,"#696d5b",1],[-9.2,77.5,8.6,4.1,3.6,"#686f5a",1],[-76.9,11.3,3.7,7.8,4.5,"#d0d0c9",1],[41.4,66.4,4.1,6.6,5.3,"#272a22",1],[-38.1,-68.7,3.3,7.8,4.5,"#727362",1],[-40.2,67.1,2.5,7.8,3.6,"#6e6f61",1],[-79.4,25.6,12.7,6.2,5.3,"#6d6c58",1],[-45.3,-66.7,5.3,5.3,3.6,"#2b271b",1],[-24.4,-76.5,5.3,3.7,5.3,"#504f3e",1],[-47.6,66.2,7.4,5.3,3.6,"#575f5f",1],[-74.2,-34.9,7.4,4.1,5.3,"#5f563f",1],[35.5,73.6,2.9,7.0,5.3,"#47523f",1],[-30.8,-76.1,3.3,4.5,4.5,"#393929",1],[-69.7,43.9,4.9,2.5,4.5,"#848577",1],[-73.4,-40.0,7.4,3.7,5.3,"#676350",1],[-79.6,32.6,14.8,4.5,4.5,"#b3bab2",1],[-20.7,81.6,4.5,5.7,3.6,"#adad9f",1],[-81.8,18.9,6.2,2.5,5.3,"#646658",1],[-7.4,87.4,7.4,10.7,4.5,"#636453",1],[-14.2,83.1,3.7,5.3,4.5,"#535645",1],[-30.1,79.6,7.8,4.1,5.3,"#c3c3b6",1],[-51.3,74.6,13.9,8.2,5.6,"#515749",1],[-72.4,-48.4,7.0,7.4,4.5,"#474531",1],[-63.4,65.4,11.9,10.3,5.6,"#5d5f4d",1],[45.7,75.7,12.7,4.5,5.3,"#48483b",1],[-70.3,52.5,4.5,9.8,3.6,"#646657",1],[-42.5,-75.3,3.7,5.3,3.6,"#403d32",1],[6.8,86.7,6.2,4.5,3.6,"#61675c",1],[-53.3,-68.1,4.1,2.5,5.3,"#696354",1],[-83.7,-34.9,5.7,13.9,4.5,"#77543a",1],[-88.6,5.3,7.4,5.7,5.3,"#5d4b39",1],[-60.5,-63.4,5.3,2.9,5.3,"#322e1e",1],[-81.2,40.6,9.8,6.6,5.3,"#323b32",1],[21.7,88.2,7.4,8.2,4.5,"#7a7e6b",1],[-140.3,84.1,27.1,70.5,7.4,"#ddd3c0",0],[14.4,87.6,3.3,6.2,4.5,"#766551",1],[-89.4,12.5,6.6,5.3,3.6,"#6d6352",1],[-52.7,-73.8,4.5,3.3,3.6,"#696550",1],[-60.7,-71.0,6.6,8.2,5.3,"#606754",1],[-32.0,88.2,8.2,6.6,3.6,"#443b31",1],[-81.6,49.4,13.1,6.2,3.6,"#2f3829",1],[36.9,91.1,6.6,17.2,5.6,"#7b6b54",1],[-93.7,19.9,10.3,6.2,5.3,"#848a78",1],[-93.1,-9.4,2.5,4.9,4.5,"#485244",1],[-51.5,-79.8,7.0,5.3,3.6,"#54503e",1],[-73.6,-59.7,7.8,2.9,4.5,"#7d7260",1],[-18.9,93.9,3.3,9.0,3.6,"#606059",1],[-94.1,29.3,11.1,7.0,3.6,"#3d3f37",1],[43.7,91.1,7.0,18.0,5.6,"#af7352",1],[-31.4,-91.3,5.3,7.0,4.5,"#797560",1],[-65.0,74.6,11.1,7.4,4.5,"#696d66",1],[-72.0,-64.0,10.3,2.5,4.5,"#bdbeab",1],[-95.4,11.3,3.7,5.3,4.5,"#7f583e",1],[-9.6,96.8,11.1,3.3,3.6,"#747561",1],[-82.0,57.0,12.3,5.7,4.5,"#5b5a49",1],[99.9,-4.7,7.8,7.8,3.6,"#414830",1],[-98.0,-16.6,4.1,7.8,3.6,"#dbb08c",1],[-70.1,-71.6,6.6,7.0,4.5,"#9ba186",1],[-96.2,-24.6,7.8,3.3,3.6,"#463629",1],[-40.0,-91.5,6.2,5.7,3.6,"#afaa96",1],[21.9,97.6,7.8,4.9,4.5,"#dcdac5",1],[-61.5,-80.0,7.4,6.6,5.3,"#614e3a",1],[64.8,82.0,21.3,5.7,5.6,"#84513d",1],[29.5,95.2,2.5,7.4,3.6,"#595f4e",1],[-33.0,95.8,8.6,5.3,5.3,"#636554",1],[101.5,-13.9,9.4,6.6,5.3,"#51513b",1],[-93.7,-36.5,2.9,7.4,5.3,"#886248",1],[-100.3,11.5,3.7,7.4,3.6,"#4a4739",1],[-49.0,89.2,8.6,4.5,4.5,"#4e5348",1],[-96.4,36.7,11.5,4.5,4.5,"#adb0a2",1],[6.6,103.2,6.6,8.6,5.3,"#875f47",1],[-82.9,64.2,12.3,7.0,5.3,"#71705d",1],[-40.6,93.3,2.5,7.8,5.3,"#5e6152",1],[-102.5,1.2,4.9,5.7,3.6,"#6f6b57",1],[103.4,-22.1,10.7,8.2,5.3,"#464534",1],[-24.2,99.5,3.3,2.9,4.5,"#676c59",1],[13.5,102.9,3.3,9.0,5.3,"#9a7d69",1],[-8.2,104.2,6.6,5.7,4.5,"#81624a",1],[-86.5,-62.1,5.7,11.1,3.6,"#484f47",1],[-50.9,-92.3,8.2,4.9,3.6,"#7c7660",1],[-98.8,-35.5,2.5,7.8,4.5,"#86684e",1],[75.1,87.8,20.5,12.3,7.4,"#52493a",0],[-58.9,89.6,7.8,7.8,3.6,"#4c5140",1],[102.9,25.4,4.1,8.2,4.5,"#5b5544",1],[-103.4,24.0,3.3,7.0,4.5,"#3a3933",1],[54.3,91.7,8.6,3.7,4.5,"#373026",1],[-78.1,-76.9,6.2,15.2,5.3,"#675540",1],[22.1,111.4,10.7,16.8,5.6,"#926046",1],[-108.3,7.4,9.8,6.6,4.5,"#5f5e49",1],[-97.8,47.0,8.6,6.2,4.5,"#4e4538",1],[-110.7,-4.3,7.4,13.5,5.6,"#98917c",1],[-49.2,96.2,8.2,4.5,4.5,"#5b624f",1],[-104.6,-28.3,3.3,7.4,5.3,"#676152",1],[109.7,-1.2,9.4,5.7,4.5,"#4b4f38",1],[-106.8,-16.8,4.5,4.1,5.3,"#9a7d68",1],[113.8,15.2,11.9,13.1,5.6,"#3e291b",1],[-110.1,13.9,10.3,5.7,4.5,"#4c4b43",1],[-18.0,110.3,7.4,9.0,4.5,"#5f614f",1],[41.0,110.9,11.5,18.5,5.6,"#666b5a",1],[-34.2,107.7,8.6,10.3,3.6,"#636c5d",1],[-69.9,87.4,11.1,5.7,5.3,"#69705b",1],[-97.0,53.1,11.1,2.9,5.3,"#696452",1],[-113.2,26.0,12.3,12.7,5.6,"#6d6d5b",1],[-25.2,108.7,3.7,12.3,4.5,"#676756",1],[-63.0,-92.9,10.3,4.5,5.3,"#938f77",1],[-106.2,36.7,3.3,7.8,3.6,"#46483b",1],[-96.8,59.1,9.8,4.9,3.6,"#656557",1],[114.8,-11.5,12.3,7.4,5.3,"#3b3b28",1],[-8.0,113.2,7.0,6.6,3.6,"#b3896d",1],[30.8,108.1,2.5,7.8,3.6,"#574c3f",1],[104.8,47.6,11.9,6.6,5.3,"#797056",1],[-63.6,96.4,17.2,4.9,3.6,"#7b7b69",1],[-109.7,-29.5,4.5,8.2,5.3,"#5e5e48",1],[-86.3,-73.2,3.7,6.2,3.6,"#6b593d",1],[-106.0,-41.6,6.2,5.3,3.6,"#6b6a52",1],[120.0,65.4,25.8,23.4,7.4,"#7f4a38",0],[12.9,115.0,7.0,10.3,4.5,"#636050",1],[69.7,98.8,15.6,12.3,5.6,"#81513e",1],[125.3,30.4,34.0,11.5,7.4,"#a46541",0],[114.2,5.1,8.6,3.7,5.3,"#474b36",1],[-41.8,106.2,2.5,7.4,5.3,"#494e40",1],[5.5,115.7,5.3,9.8,3.6,"#535243",1],[-100.3,-55.8,5.3,3.3,5.3,"#817668",1],[116.3,-19.9,11.1,7.8,5.3,"#3f3f31",1],[-48.0,108.1,4.9,13.5,5.3,"#65695a",1],[-118.3,-20.5,10.3,9.0,3.6,"#5b5d4a",1],[-117.3,3.7,2.5,9.8,5.3,"#888672",1],[-106.2,49.8,2.5,7.8,5.3,"#424338",1],[-97.0,69.5,8.6,7.0,3.6,"#775f48",1],[-99.7,-61.9,4.9,2.5,3.6,"#f5f4ee",1],[-91.9,-73.8,2.5,5.7,5.3,"#675e4c",1],[-120.4,-9.2,9.4,8.6,5.3,"#646551",1],[119.4,-3.5,6.6,5.3,3.6,"#2e3222",1],[-116.9,-31.0,7.4,9.4,4.5,"#6c6b57",1],[-73.2,-93.7,3.7,3.7,3.6,"#837c68",1],[-82.2,86.5,7.0,3.3,5.3,"#7f6c5c",1],[-99.1,-67.7,5.3,3.3,4.5,"#474f45",1],[-115.7,37.3,9.0,5.7,3.6,"#3d3f35",1],[-56.2,108.1,4.9,10.3,5.3,"#616050",1],[-123.3,1.6,7.0,11.5,3.6,"#7f755e",1],[-108.1,-54.6,4.5,4.1,3.6,"#594732",1],[-123.3,12.5,11.1,7.0,4.5,"#a2927b",1],[-115.3,-42.5,6.6,7.8,5.3,"#484637",1],[-77.7,93.9,6.2,4.1,4.5,"#3d4138",1],[-33.0,117.1,3.7,2.9,5.3,"#bcbdae",1],[-96.0,77.5,9.0,4.9,4.5,"#6d715f",1],[-105.4,63.0,2.5,7.8,5.3,"#454533",1],[-107.7,-61.1,6.2,4.1,5.3,"#b4b4af",1],[-63.6,106.8,3.3,11.1,4.5,"#676552",1],[124.7,3.9,5.7,6.2,3.6,"#69705b",1],[-115.7,45.9,10.7,2.5,3.6,"#a08068",1],[37.1,141.3,48.0,12.7,7.4,"#92694e",0],[-172.9,38.6,33.2,48.4,7.4,"#ddd0ba",0],[-123.0,21.5,4.1,6.2,4.5,"#9c9e8b",1],[-69.3,104.2,3.3,7.4,5.3,"#5a4d3b",1],[124.7,10.5,3.3,4.5,3.6,"#856154",1],[126.7,20.3,9.8,8.6,3.6,"#727468",1],[-85.1,92.9,3.7,3.7,3.6,"#827a6b",1],[-116.5,52.3,11.5,4.5,5.3,"#4a4e40",1],[-108.1,-66.2,7.0,2.9,5.3,"#747a75",1],[-117.3,109.3,28.7,34.0,7.4,"#fefffd",0],[-97.4,-82.0,4.5,5.7,3.6,"#8c8671",1],[-30.8,123.5,7.4,2.5,5.3,"#f0eedb",1],[-124.9,-34.7,7.8,9.4,3.6,"#65624d",1],[-75.9,103.4,4.1,9.0,4.5,"#6c6e5a",1],[-113.8,58.2,8.6,2.5,5.3,"#60604d",1],[-107.3,-73.4,11.9,4.9,5.3,"#6b6955",1],[-128.8,-11.5,5.7,4.9,4.5,"#777761",1],[17.6,130.2,18.0,4.5,4.5,"#b38462",1],[-112.4,63.0,4.9,2.9,4.5,"#77765f",1],[-55.8,117.5,7.4,2.9,4.5,"#3d473e",1],[-82.2,103.4,6.2,11.5,3.6,"#606052",1],[-132.1,-3.3,7.4,9.0,5.3,"#85846c",1],[-129.4,21.1,4.5,8.6,4.5,"#737b69",1],[-128.6,-26.5,7.0,6.2,4.5,"#6e6f59",1],[-129.4,-19.1,6.2,4.5,4.5,"#6b6a57",1],[130.8,-3.1,7.4,3.7,5.3,"#685b47",1],[-128.4,30.8,9.0,5.7,4.5,"#a49d91",1],[-4.5,131.5,11.5,2.9,5.3,"#33332a",1],[131.9,-10.9,7.8,4.5,4.5,"#59533e",1],[-92.9,93.5,2.9,4.9,5.3,"#5a5b49",1],[132.5,8.2,5.7,6.6,5.3,"#63543b",1],[-92.9,-94.1,7.8,2.9,5.3,"#928e71",1],[-112.8,70.1,6.6,5.7,3.6,"#797867",1],[-134.3,7.8,7.0,10.7,4.5,"#8b826f",1],[-57.2,125.1,15.2,9.8,5.6,"#5d6353",1],[40.2,131.5,22.1,6.2,5.6,"#a97b5b",1],[-107.1,-82.4,8.2,7.4,4.5,"#2c2f24",1],[133.1,-16.8,4.5,4.1,3.6,"#423c2a",1],[-102.1,88.0,6.6,5.3,4.5,"#717362",1],[-19.7,139.5,10.7,18.0,5.6,"#847460",1],[75.3,113.8,11.1,6.2,4.5,"#463b2d",1],[-69.7,115.3,4.9,2.5,4.5,"#847c68",1],[-133.5,40.6,12.7,10.7,5.6,"#a4775e",1],[-111.4,77.9,6.2,4.9,5.3,"#969e95",1],[-89.8,102.7,4.9,7.8,3.6,"#4b4d43",1],[-5.3,136.4,13.1,2.9,4.5,"#666757",1],[-121.4,67.1,7.4,11.9,3.6,"#838272",1],[-137.2,18.0,7.0,7.4,5.3,"#604c3d",1],[137.8,18.9,6.6,7.4,4.5,"#84654e",1],[139.7,6.6,7.0,9.0,3.6,"#3b3822",1],[114.6,101.3,22.6,18.9,7.4,"#8c5640",0],[-137.6,27.5,6.2,9.0,3.6,"#aeac98",1],[-133.3,-58.4,13.1,15.2,5.6,"#624b37",1],[-68.9,121.0,5.7,3.3,3.6,"#8a725d",1],[-81.4,113.4,7.8,2.9,5.3,"#455240",1],[-111.4,84.7,5.3,2.9,5.3,"#9a9d93",1],[137.6,26.5,6.2,2.9,5.3,"#676453",1]];
+const surroundingGroup = new THREE.Group();
+(() => {
+  const n = REAL_SURROUNDING.length;
+  const wallGeo = new THREE.BoxGeometry(1, 1, 1);
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xECE5D8, roughness: 0.88, metalness: 0.04 });
+  const roofBoxGeo = new THREE.BoxGeometry(1, 0.35, 1);
+  const roofPyrGeo = new THREE.ConeGeometry(0.72, 1.35, 4);
+  roofPyrGeo.rotateY(Math.PI / 4);
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.78, metalness: 0.06 });
+
+  const wallInst = new THREE.InstancedMesh(wallGeo, wallMat, n);
+  wallInst.receiveShadow = true; wallInst.castShadow = true;
+  const flatList = REAL_SURROUNDING.filter(b => b[6] === 0);
+  const hipList = REAL_SURROUNDING.filter(b => b[6] === 1);
+  const flatInst = flatList.length ? new THREE.InstancedMesh(roofBoxGeo, roofMat, flatList.length) : null;
+  const hipInst = hipList.length ? new THREE.InstancedMesh(roofPyrGeo, roofMat, hipList.length) : null;
+
+  const dm = new THREE.Object3D();
+  const wallTints = [0xEFE9DD, 0xE7DFD1, 0xDDD8CE, 0xF2EDE2, 0xD8E2DC].map(c => new THREE.Color(c));
+  const cTmp = new THREE.Color();
+
+  REAL_SURROUNDING.forEach((b, i) => {
+    const [bx, bz, bw, bd, bh] = b;
+    dm.position.set(bx, bh * 0.5, bz);
+    dm.rotation.set(0, 0, 0);
+    dm.scale.set(bw, bh, bd);
+    dm.updateMatrix();
+    wallInst.setMatrixAt(i, dm.matrix);
+    wallInst.setColorAt(i, wallTints[i % wallTints.length]);
+  });
+  wallInst.instanceMatrix.needsUpdate = true;
+  if (wallInst.instanceColor) wallInst.instanceColor.needsUpdate = true;
+  surroundingGroup.add(wallInst);
+
+  if (flatInst) {
+    flatList.forEach((b, i) => {
+      const [bx, bz, bw, bd, bh, col] = b;
+      dm.position.set(bx, bh + 0.16, bz);
+      dm.rotation.set(0, 0, 0);
+      dm.scale.set(bw * 1.03, 1, bd * 1.03);
+      dm.updateMatrix();
+      flatInst.setMatrixAt(i, dm.matrix);
+      flatInst.setColorAt(i, cTmp.set(col));
+    });
+    flatInst.instanceMatrix.needsUpdate = true;
+    if (flatInst.instanceColor) flatInst.instanceColor.needsUpdate = true;
+    surroundingGroup.add(flatInst);
+  }
+  if (hipInst) {
+    hipList.forEach((b, i) => {
+      const [bx, bz, bw, bd, bh, col] = b;
+      const rh = Math.min(2.6, Math.max(1.1, Math.min(bw, bd) * 0.28));
+      dm.position.set(bx, bh + rh * 0.5, bz);
+      dm.rotation.set(0, 0, 0);
+      dm.scale.set(bw * 1.06, rh, bd * 1.06);
+      dm.updateMatrix();
+      hipInst.setMatrixAt(i, dm.matrix);
+      hipInst.setColorAt(i, cTmp.set(col));
+    });
+    hipInst.instanceMatrix.needsUpdate = true;
+    if (hipInst.instanceColor) hipInst.instanceColor.needsUpdate = true;
+    surroundingGroup.add(hipInst);
+  }
+
+  // Real Kali Mookervaart pedestrian/motor bridges matching satellite positions (West & East)
+  const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x9CA3AF, roughness: 0.85 });
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x1F5D46, roughness: 0.7 });
+  [-136, 166].forEach(bx => {
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.45, 22), bridgeMat);
+    deck.position.set(bx, 1.3, -112.5);
+    const rL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.0, 22), railMat);
+    rL.position.set(bx - 2.45, 2.0, -112.5);
+    const rR = rL.clone(); rR.position.x = bx + 2.45;
+    surroundingGroup.add(deck, rL, rR);
+  });
+
+  scene.add(surroundingGroup);
+})();
+
+function toggleSatMode() {
+  STATE.satMode = !STATE.satMode;
+  const btn = document.getElementById('btn-sat');
+  if (STATE.satMode) {
+    groundMat.map = satTex || meadowTex;
+    rtPadMat.opacity = 0.16;
+    surroundingGroup.visible = true;
+    if (btn) btn.classList.add('on');
+    showToast('🛰️ Mode Satelit Nyata RT 05/RW 02 Rawa Buaya aktif');
+  } else {
+    groundMat.map = meadowTex;
+    rtPadMat.opacity = 1.0;
+    surroundingGroup.visible = false;
+    if (btn) btn.classList.remove('on');
+    showToast('🎨 Mode Diorama Kampung klasik aktif');
+  }
+  groundMat.needsUpdate = true;
+  rtPadMat.needsUpdate = true;
+}
 
 // Warm Golden Perimeter Border along official RT 05 boundary
 const borderMat = toonMat(0xC29754, { roughness: 0.9 });
@@ -2498,6 +2620,16 @@ function drawMinimap() {
   mmCtx.fillStyle = '#14221C'; mmCtx.fillRect(0, 0, W, H);
   // Fit RT 05 bounds (x: -30..108, z: -115..75) nicely inside 160x160
   const toM = (x, z) => [36 + x * 0.88, 100 + z * 0.78];
+  // Draw real calibrated satellite underlay on Minimap when loaded
+  if (STATE.satMode && satImgEl && satImgEl.complete && satImgEl.naturalWidth > 0) {
+    // Map world [-210..210] to minimap pixels via toM
+    const [sx0, sy0] = toM(-210, -210);
+    const [sx1, sy1] = toM(210, 210);
+    mmCtx.save();
+    mmCtx.globalAlpha = 0.78;
+    mmCtx.drawImage(satImgEl, sx0, sy0, sx1 - sx0, sy1 - sy0);
+    mmCtx.restore();
+  }
 
   // Kali Mookervaart north strip
   mmCtx.fillStyle = '#2A9D8F'; mmCtx.fillRect(0, 4, W, 11);
