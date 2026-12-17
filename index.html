@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kurir Kebaikan 3D V8 — Denah Resmi 32 Gang RT 05 / RW 02 Rawa Buaya</title>
+<title>Kurir Kebaikan 3D V9 — FPP & 3 Mode Kamera • 32 Gang Resmi RT 05 / RW 02</title>
 <meta name="description" content="Jelajah 3D Cel-Shaded bergaya diorama di atas Denah Resmi 32 Gang RT 05/RW 02 Rawa Buaya, Cengkareng, Jakarta Barat. Berpusat di Musholla Al-Muttaqin (#10 Gang Mushola).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,8 +17,8 @@
     --glass-dark: rgba(20, 34, 28, 0.88);
     --ink: #1D2D25;
     --ink-soft: #5A6B63;
-    --emerald: #1B7F5C;
-    --gold: #E9A83B;
+    --emerald: #1F5D46;
+    --gold: #C9923B;
     --coral: #E46F50;
     --shadow: 0 10px 30px rgba(20, 38, 29, 0.16);
   }
@@ -258,12 +258,31 @@
     color: rgba(255, 252, 245, 0.9); text-shadow: 0 1px 6px rgba(18, 34, 26, 0.58); pointer-events: none;
   }
 
+
+  #fpp-reticle {
+    position: fixed; top: 50%; left: 50%; width: 6px; height: 6px;
+    margin: -3px 0 0 -3px; border-radius: 50%;
+    background: rgba(255, 252, 244, 0.72);
+    box-shadow: 0 0 0 1.5px rgba(24, 32, 28, 0.45);
+    pointer-events: none; z-index: 12; transition: opacity 0.2s; opacity: 0;
+  }
+  #fpp-reticle.show { opacity: 1; }
+  .cam-pill {
+    height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.72);
+    background: var(--glass); backdrop-filter: blur(12px); color: var(--ink);
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(18, 28, 22, 0.14); transition: transform 0.15s, background 0.15s;
+  }
+  .cam-pill:hover { transform: translateY(-1px); background: #FFFDF8; }
+
   @media (max-width: 768px) {
-    .hud-tl { top: 10px; left: 10px; max-width: calc(100vw - 176px); }
-    .pill-loc { padding: 6px 10px; font-size: 10.5px; gap: 5px; }
+    .hud-tl { top: 10px; left: 10px; max-width: calc(100vw - 228px); }
+    .pill-loc { padding: 6px 9px; font-size: 10px; gap: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
     .pill-loc a, .pill-loc .mob-hide { display: none; }
     .hud-tr { top: 10px; right: 10px; gap: 5px; }
-    .icon-btn { width: 36px; height: 36px; font-size: 14px; }
+    .icon-btn { width: 32px; height: 32px; font-size: 12.5px; }
+    .cam-pill { height: 32px; padding: 0 8px; font-size: 10px; }
     #quest-banner { padding: 6px 10px; font-size: 10.5px; max-width: calc(100vw - 166px); }
     #toast { top: auto; bottom: 72px; font-size: 11.5px; padding: 7px 14px; }
     .hud-dock { bottom: 12px; gap: 3px; padding: 5px; }
@@ -281,6 +300,7 @@
 
 <canvas id="game-canvas"></canvas>
 <div id="labels-layer"></div>
+<div id="fpp-reticle"></div>
 
 <!-- INTRO SCREEN -->
 <div id="intro-screen">
@@ -323,6 +343,7 @@
   </div>
 
   <div class="hud-tr">
+    <button class="cam-pill" id="btn-cam" onclick="cycleCamMode()" title="Ganti Mode Kamera (C)">👁️ FPP</button>
     <button class="icon-btn" id="btn-time" title="Ganti Waktu (Pagi / Senja / Malam)" onclick="cycleTimeOfDay()">☀️</button>
     <button class="icon-btn on" id="btn-map" title="Radar Denah RT 05" onclick="toggleMinimap()">🗺️</button>
     <button class="icon-btn" id="btn-bgm" title="Musik Lo-Fi Santai" onclick="toggleAudio()">🔇</button>
@@ -349,7 +370,7 @@
 
   <div id="joy-zone"><div id="joy-knob"></div></div>
   <button id="jump-touch" onclick="doJump()">⬆️</button>
-  <div class="key-hint">WASD / Panah: Jalan • Spasi: Lompat • E: Aksi • Seret Layar: Putar Kamera</div>
+  <div class="key-hint">WASD / Panah: Jalan • Q/E atau Seret Layar: Tengok • C: Ganti Kamera (FPP/TPP/Drone) • Spasi: Lompat • E: Aksi</div>
 </div>
 
 <div id="toast"></div>
@@ -483,50 +504,30 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.86;
+renderer.toneMappingExposure = 1.04;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xCDE8F4, 0.0026);
+scene.fog = new THREE.FogExp2(0xE8DFCE, 0.0044);
 
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.4, 360);
-camera.position.set(0, 11, 20);
-
-const TOON_GRAD = (() => {
-  const data = new Uint8Array([72,72,72,255, 136,136,136,255, 202,202,202,255, 255,255,255,255]);
-  const t = new THREE.DataTexture(data, 4, 1, THREE.RGBAFormat);
-  t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
-  return t;
-})();
-
-function applyRimLight(mat, rimStrength = 0.18) {
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uRimColor = { value: new THREE.Color(0xFFF3C4) };
-    shader.uniforms.uRimStrength = { value: rimStrength };
-    shader.fragmentShader = 'uniform vec3 uRimColor;\nuniform float uRimStrength;\n' + shader.fragmentShader;
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <dithering_fragment>',
-      `float rimF = 1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0);
-       gl_FragColor.rgb += uRimColor * pow(rimF, 2.8) * uRimStrength;
-       #include <dithering_fragment>`
-    );
-  };
-  return mat;
-}
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.25, 340);
+camera.position.set(0, 1.68, 10.5);
 
 function toonMat(color, opts = {}) {
-  const rim = opts.rim !== undefined ? opts.rim : 0.18;
   const o = { ...opts }; delete o.rim;
-  const m = new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRAD, ...o });
-  if (rim > 0 && !o.map) applyRimLight(m, rim);
-  return m;
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: o.roughness !== undefined ? o.roughness : 0.88,
+    metalness: o.metalness !== undefined ? o.metalness : 0.04,
+    ...o
+  });
 }
 
 const skyUniforms = {
-  uTopColor: { value: new THREE.Color(0x3D92CC) },
-  uMidColor: { value: new THREE.Color(0x92D2EC) },
-  uBotColor: { value: new THREE.Color(0xFFECC8) },
-  uSunDir:   { value: new THREE.Vector3(0.55, 0.65, 0.52).normalize() },
-  uSunColor: { value: new THREE.Color(0xFFF7D6) }
+  uTopColor: { value: new THREE.Color(0x4A7EA6) },
+  uMidColor: { value: new THREE.Color(0xAFCBE0) },
+  uBotColor: { value: new THREE.Color(0xEFE4CF) },
+  uSunDir:   { value: new THREE.Vector3(0.55, 0.52, 0.48).normalize() },
+  uSunColor: { value: new THREE.Color(0xFFEEC8) }
 };
 const skyDome = new THREE.Mesh(
   new THREE.SphereGeometry(310, 32, 20),
@@ -547,9 +548,9 @@ const skyDome = new THREE.Mesh(
 );
 scene.add(skyDome);
 
-const hemiLight = new THREE.HemisphereLight(0xB4E2FF, 0x4E6E44, 0.48);
+const hemiLight = new THREE.HemisphereLight(0xC9E0F2, 0x7A6E5A, 0.78);
 scene.add(hemiLight);
-const sunLight = new THREE.DirectionalLight(0xFFF0C8, 0.96);
+const sunLight = new THREE.DirectionalLight(0xFFF0D2, 1.32);
 sunLight.position.set(48, 66, 42);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
@@ -564,19 +565,65 @@ scene.add(sunLight); scene.add(sunLight.target);
 // GROUND, OFFICIAL RT 05 POLYGON & 32 REAL GANGS + GREEN DKI SIGNS
 // =========================================================================
 function makeMeadowTex() {
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#5CA052'; ctx.fillRect(0, 0, 512, 512);
-  const patches = ['#67AD5A', '#4E8F46', '#76B863', '#54974C'];
-  for (let i = 0; i < 420; i++) {
-    ctx.fillStyle = patches[i % patches.length]; ctx.globalAlpha = 0.22;
-    const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * 512;
-    const y = (Math.sin(i * 78.233) * 43758.5453 % 1 + 1) % 1 * 512;
-    ctx.beginPath(); ctx.arc(x, y, 14 + (i % 28), 0, Math.PI * 2); ctx.fill();
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#6B7E55'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 800; i++) {
+    x.fillStyle = i % 3 === 0 ? 'rgba(84,102,65,0.28)' : i % 3 === 1 ? 'rgba(122,138,94,0.22)' : 'rgba(64,78,52,0.24)';
+    x.beginPath(); x.arc(Math.random()*512, Math.random()*512, 6+Math.random()*20, 0, Math.PI*2); x.fill();
   }
-  const t = new THREE.CanvasTexture(cv);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(24, 24); t.encoding = THREE.sRGBEncoding;
-  return t;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(24, 24); t.encoding = THREE.sRGBEncoding; return t;
+}
+function makeRoadTex(baseCol, seamCol) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = baseCol; x.fillRect(0, 0, 256, 256);
+  x.strokeStyle = seamCol; x.lineWidth = 1.5;
+  for (let r = 0; r < 16; r++) {
+    const y = r * 16;
+    x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke();
+    const off = (r % 2) * 16;
+    for (let col = 0; col < 9; col++) {
+      x.beginPath(); x.moveTo(col * 32 + off, y); x.lineTo(col * 32 + off, y + 16); x.stroke();
+    }
+  }
+  for (let i = 0; i < 350; i++) {
+    x.fillStyle = i % 2 ? 'rgba(255,250,240,0.06)' : 'rgba(40,36,30,0.06)';
+    x.fillRect(Math.random()*256, Math.random()*256, 3, 3);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 10); t.encoding = THREE.sRGBEncoding; return t;
+}
+function makeHouseFacadeTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  // Base neutral white (tinted by instanceColor)
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 256, 256);
+  // Subtle plaster grain
+  for (let i = 0; i < 240; i++) {
+    x.fillStyle = i % 2 ? 'rgba(0,0,0,0.025)' : 'rgba(255,255,255,0.04)';
+    x.fillRect(Math.random()*256, Math.random()*256, 8, 6);
+  }
+  // Bottom stone/cement plinth skirt
+  x.fillStyle = '#9C9488'; x.fillRect(0, 218, 256, 38);
+  x.fillStyle = '#7E766B'; x.fillRect(0, 214, 256, 5);
+  // Top eaves shadow band
+  x.fillStyle = 'rgba(40,32,26,0.14)'; x.fillRect(0, 0, 256, 18);
+  // Wooden front door (center-left)
+  x.fillStyle = '#5D3D27'; x.fillRect(36, 114, 52, 104);
+  x.fillStyle = '#744F35'; x.fillRect(42, 122, 40, 40); x.fillRect(42, 168, 40, 42);
+  x.fillStyle = '#D4AF5A'; x.beginPath(); x.arc(80, 168, 3.2, 0, Math.PI*2); x.fill();
+  // Two Indonesian kampung windows with wooden frames & warm glass
+  [114, 178].forEach(wx => {
+    x.fillStyle = '#4E3423'; x.fillRect(wx, 94, 52, 62);
+    x.fillStyle = '#3B4D54'; x.fillRect(wx+5, 99, 42, 52);
+    x.fillStyle = 'rgba(248,232,196,0.22)'; x.fillRect(wx+7, 101, 18, 22);
+    x.fillStyle = '#4E3423'; x.fillRect(wx+24, 99, 4, 52); x.fillRect(wx+5, 123, 42, 4);
+    x.fillStyle = '#8C7A68'; x.fillRect(wx-3, 155, 58, 6);
+  });
+  // Ventilation roster slots above door & windows
+  x.fillStyle = '#4A433B';
+  for (let k = 0; k < 4; k++) x.fillRect(40 + k*12, 92, 8, 12);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
 
 function makePlazaTex() {
@@ -619,12 +666,12 @@ RT05.poly.forEach(([px, pz], idx) => {
   else rtShape.lineTo(px, -pz);
 });
 rtShape.closePath();
-const rtPad = new THREE.Mesh(new THREE.ShapeGeometry(rtShape), toonMat(0x74B464, { rim: 0 }));
+const rtPad = new THREE.Mesh(new THREE.ShapeGeometry(rtShape), toonMat(0x74875E, { roughness: 0.96 }));
 rtPad.rotation.x = -Math.PI / 2; rtPad.position.y = 0.02; rtPad.receiveShadow = true;
 scene.add(rtPad);
 
 // Warm Golden Perimeter Border along official RT 05 boundary
-const borderMat = toonMat(0xD4A359, { rim: 0 });
+const borderMat = toonMat(0xC29754, { roughness: 0.9 });
 for (let i = 0; i < RT05.poly.length; i++) {
   const [x1, z1] = RT05.poly[i];
   const [x2, z2] = RT05.poly[(i + 1) % RT05.poly.length];
@@ -639,8 +686,8 @@ for (let i = 0; i < RT05.poly.length; i++) {
 
 // Render ALL 32 Real RT 05 Gangs + Authentic Green DKI Street Signs!
 const mainGangNums = new Set([1, 2, 4, 5, 6, 10, 12, 13, 28, 29]);
-const gangRoadMatMain = toonMat(0x9C968B, { rim: 0 });
-const gangRoadMatAlley = toonMat(0xCBBFA9, { rim: 0 });
+const gangRoadMatMain = toonMat(0xFFFFFF, { map: makeRoadTex('#868178', 'rgba(62,58,52,0.22)'), roughness: 0.94 });
+const gangRoadMatAlley = toonMat(0xFFFFFF, { map: makeRoadTex('#AFA594', 'rgba(78,70,58,0.22)'), roughness: 0.94 });
 const poleMat = toonMat(0x475569, { rim: 0.1 });
 
 RT05.gangs.forEach(g => {
@@ -782,7 +829,13 @@ function loadEmbeddedMusholla() {
         const gm = new THREE.MeshBasicMaterial({ color: col });
         glowWindows.push(gm); obj.material = gm;
       } else {
-        obj.material = toonMat(col, { rim: 0.18, side: (m && m.side) || THREE.FrontSide });
+        const hsl = {}; col.getHSL(hsl);
+        if (hsl.h > 0.32 && hsl.h < 0.56 && hsl.s > 0.16) {
+          col.setHSL(0.43, Math.min(hsl.s, 0.42), Math.min(hsl.l, 0.24));
+        } else if (hsl.l > 0.84 && hsl.s < 0.15) {
+          col.setHex(0xF2ECE0);
+        }
+        obj.material = toonMat(col, { roughness: (hsl.h > 0.09 && hsl.h < 0.17 && hsl.s > 0.35) ? 0.36 : 0.85, metalness: (hsl.h > 0.09 && hsl.h < 0.17 && hsl.s > 0.35) ? 0.38 : 0.05, side: (m && m.side) || THREE.FrontSide });
       }
     });
     mushollaGroup.add(gltf.scene);
@@ -830,10 +883,10 @@ kavBase.position.set(-19.5, 0.06, 8.5); kavBase.receiveShadow = true; scene.add(
 // =========================================================================
 // INSTANCED KAMPUNG HOUSES INSIDE OFFICIAL RT 05 POLYGON + TREES + GRASS
 // =========================================================================
-const wallCols = [0xF7EFE2, 0xF2DEC4, 0xE8ECD8, 0xF4E2D8, 0xE3ECF0, 0xEFE4C8].map(c => new THREE.Color(c));
-const roofCols = [0xC96444, 0xB8553A, 0xD67A4B, 0x4F6D66, 0x7D6B5D].map(c => new THREE.Color(c));
+const wallCols = [0xEFE7D8, 0xE4D8C4, 0xD8DFD4, 0xE8D6C8, 0xDDD8CE, 0xE5DEC9].map(c => new THREE.Color(c));
+const roofCols = [0x9B4D36, 0x86402D, 0xA65C3E, 0x4F5D5A, 0x725848].map(c => new THREE.Color(c));
 const hCount = RT05.houses.length;
-const wallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), toonMat(0xFFFFFF, { rim: 0.14 }), hCount);
+const wallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), toonMat(0xFFFFFF, { map: makeHouseFacadeTex(), roughness: 0.9 }), hCount);
 const roofGeo = new THREE.ConeGeometry(0.78, 1, 4); roofGeo.rotateY(Math.PI / 4);
 const roofInst = new THREE.InstancedMesh(roofGeo, toonMat(0xFFFFFF, { rim: 0.14 }), hCount);
 wallInst.castShadow = true; wallInst.receiveShadow = true;
@@ -859,7 +912,7 @@ function createTree(x, z, sc = 1.0, idx = 0) {
   const g = new THREE.Group();
   const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * sc, 0.32 * sc, 2.2 * sc, 7), toonMat(0x7C543A));
   tr.position.y = 1.1 * sc; tr.castShadow = true; g.add(tr);
-  const fMat = toonMat([0x4B9E5F, 0x5FB268, 0x3D8A56, 0x72BC6B][idx % 4]);
+  const fMat = toonMat([0x3F6239, 0x4E7244, 0x355331, 0x5B7E4B][idx % 4], { roughness: 0.92 });
   [[0,2.75,0,1.35], [-0.85,2.35,0.45,0.92], [0.82,2.42,-0.35,0.95], [0.2,2.3,0.85,0.85], [-0.25,3.45,-0.15,0.82]].forEach(([px,py,pz,pr]) => {
     const m = new THREE.Mesh(new THREE.IcosahedronGeometry(pr * sc, 1), fMat);
     m.position.set(px * sc, py * sc, pz * sc); m.castShadow = true; g.add(m);
@@ -871,7 +924,7 @@ function createTree(x, z, sc = 1.0, idx = 0) {
 // Wind-Swaying 3D Grass Tufts
 const grassUniforms = { uTime: { value: 0 } };
 const grassGeo = new THREE.ConeGeometry(0.11, 0.52, 3); grassGeo.translate(0, 0.26, 0);
-const grassMat = new THREE.MeshToonMaterial({ color: 0x6BB562, gradientMap: TOON_GRAD });
+const grassMat = new THREE.MeshStandardMaterial({ color: 0x5D7648, roughness: 0.94 });
 grassMat.onBeforeCompile = (sh) => {
   sh.uniforms.uTime = grassUniforms.uTime;
   sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float sw=sin(uTime*2.2+instanceMatrix[3][0]*0.4+instanceMatrix[3][2]*0.35)*0.14; transformed.x+=sw*(position.y*1.8);');
@@ -978,7 +1031,7 @@ function createCourierAvatar(opts = {}) {
 }
 
 const player = createCourierAvatar({ head: STATE.head, tunic: STATE.tunicColor, bag: STATE.bagColor });
-player.position.set(0, 0, 5.8);
+player.position.set(0, 0, 9.2);
 scene.add(player);
 
 const compassArrow = new THREE.Group();
@@ -1071,25 +1124,59 @@ renderKavling();
 // CONTROLS, AUDIO, UI & LIVE OFFICIAL RT 05 RADAR
 // =========================================================================
 const keys = {}; let joyVec = { x: 0, y: 0 };
-let camYaw = 0, camPitch = 0.46, camDist = 14.2, isDragging = false, lastPtr = { x: 0, y: 0 };
+let camMode = 'fpp'; // 'fpp' (default), 'tpp', 'drone'
+let camYaw = 0, camPitch = 0.03, camDist = 6.2, isDragging = false, lastPtr = { x: 0, y: 0 };
 let velY = 0, isGrounded = true, playerYaw = Math.PI, walkCycle = 0, blinkTimer = 3.0;
-const camTarget = new THREE.Vector3(0, 1.9, 5.8);
+const camTarget = new THREE.Vector3(0, 1.68, 9.2);
+const CAM_MODES = [
+  { id: 'fpp',   label: '👁️ FPP',   name: 'FPP (Mata Pertama)', fov: 62, dist: 0,    pitch: 0.03 },
+  { id: 'tpp',   label: '🎥 TPP',   name: 'TPP (Ikut Belakang)', fov: 50, dist: 6.4,  pitch: 0.28 },
+  { id: 'drone', label: '🛸 Drone', name: 'Drone (Denah 3D)',    fov: 44, dist: 21.0, pitch: 0.66 }
+];
+function setCamMode(modeId, silent = false) {
+  const m = CAM_MODES.find(x => x.id === modeId) || CAM_MODES[0];
+  camMode = m.id;
+  camPitch = m.pitch;
+  if (m.dist > 0) camDist = m.dist;
+  camera.fov = m.fov;
+  camera.updateProjectionMatrix();
+  player.visible = (camMode !== 'fpp');
+  compassArrow.visible = (camMode !== 'fpp');
+  const ret = document.getElementById('fpp-reticle');
+  if (ret) ret.classList.toggle('show', STATE.started && camMode === 'fpp');
+  const btn = document.getElementById('btn-cam');
+  if (btn) btn.textContent = m.label;
+  if (!silent) showToast(`Kamera: ${m.name}`);
+}
+function cycleCamMode() {
+  const idx = CAM_MODES.findIndex(x => x.id === camMode);
+  setCamMode(CAM_MODES[(idx + 1) % CAM_MODES.length].id);
+}
 
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Space' && STATE.started) doJump();
   if (e.code === 'KeyE' && STATE.started) triggerContextAction();
+  if (e.code === 'KeyC' && STATE.started) cycleCamMode();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 canvas.addEventListener('pointerdown', e => { isDragging = true; lastPtr = { x: e.clientX, y: e.clientY }; });
 window.addEventListener('pointermove', e => {
   if (!isDragging || !STATE.started) return;
-  camYaw -= (e.clientX - lastPtr.x) * 0.0055;
-  camPitch = Math.max(0.22, Math.min(1.05, camPitch + (e.clientY - lastPtr.y) * 0.0045));
+  const sens = camMode === 'fpp' ? 0.0042 : 0.0052;
+  camYaw -= (e.clientX - lastPtr.x) * sens;
+  if (camMode === 'fpp') {
+    camPitch = Math.max(-0.55, Math.min(0.65, camPitch - (e.clientY - lastPtr.y) * 0.0036));
+  } else {
+    camPitch = Math.max(0.16, Math.min(1.08, camPitch + (e.clientY - lastPtr.y) * 0.0042));
+  }
   lastPtr = { x: e.clientX, y: e.clientY };
 });
 window.addEventListener('pointerup', () => { isDragging = false; });
-canvas.addEventListener('wheel', e => { camDist = Math.max(8, Math.min(28, camDist + e.deltaY * 0.01)); }, { passive: true });
+canvas.addEventListener('wheel', e => {
+  if (camMode === 'fpp') return;
+  camDist = Math.max(4.5, Math.min(30, camDist + e.deltaY * 0.01));
+}, { passive: true });
 
 const joyZone = document.getElementById('joy-zone'), joyKnob = document.getElementById('joy-knob');
 let joyActive = false;
@@ -1141,7 +1228,7 @@ function getLM(id) { return RT05.landmarks.find(l => l.id === id) || RT05.landma
 
 function startGame() {
   const nm = document.getElementById('player-name').value.trim(); if (nm) STATE.name = nm;
-  STATE.started = true;
+  STATE.started = true; setCamMode(camMode, true);
   document.getElementById('intro-screen').classList.add('hidden');
   document.getElementById('hud').classList.add('active');
   if (window.innerWidth <= 768) {
@@ -1199,9 +1286,9 @@ function cycleTimeOfDay() {
   STATE.timeMode = (STATE.timeMode + 1) % 3;
   document.getElementById('btn-time').textContent = ['☀️','🌅','🌙'][STATE.timeMode];
   const ps = [
-    { top:0x3D92CC, mid:0x92D2EC, bot:0xFFECC8, fog:0xCDE8F4, sun:0xFFF0C8, sunI:0.96, hs:0xB4E2FF, hg:0x4E6E44, hi:0.48, win:0xFFEBB3, exp:0.86 },
-    { top:0x473D73, mid:0xD9725B, bot:0xFFCA80, fog:0xE6A77A, sun:0xFF9F52, sunI:0.95, hs:0xFFC294, hg:0x574240, hi:0.44, win:0xFFD166, exp:0.84 },
-    { top:0x0C1528, mid:0x172D4A, bot:0x284263, fog:0x14253B, sun:0x8BB8EA, sunI:0.48, hs:0x3A5E8A, hg:0x162421, hi:0.36, win:0xFFCB5C, exp:0.82 }
+    { top:0x4A7EA6, mid:0xAFCBE0, bot:0xEFE4CF, fog:0xE8DFCE, sun:0xFFF0D2, sunI:1.32, hs:0xC9E0F2, hg:0x7A6E5A, hi:0.78, win:0xFFEBB3, exp:1.04 },
+    { top:0x4B4666, mid:0xC9886B, bot:0xF2CFA0, fog:0xDFBF9B, sun:0xFFBE7B, sunI:1.18, hs:0xF2C69E, hg:0x665045, hi:0.64, win:0xFFD166, exp:1.00 },
+    { top:0x111B2E, mid:0x223652, bot:0x394D66, fog:0x1E2B3E, sun:0x9BB8DC, sunI:0.62, hs:0x44668C, hg:0x1B2420, hi:0.42, win:0xFFCB5C, exp:0.96 }
   ][STATE.timeMode];
   skyUniforms.uTopColor.value.setHex(ps.top); skyUniforms.uMidColor.value.setHex(ps.mid); skyUniforms.uBotColor.value.setHex(ps.bot);
   scene.fog.color.setHex(ps.fog); sunLight.color.setHex(ps.sun); sunLight.intensity = ps.sunI;
@@ -1229,11 +1316,18 @@ function switchTpTab(tab) {
   document.getElementById('gang-list').style.display = tab === 'gang' ? 'grid' : 'none';
 }
 function teleportXY(x, z, label) {
-  player.position.set(x, 0, z);
-  camTarget.set(x, 1.9, z);
-  camera.position.set(x + Math.sin(camYaw) * Math.cos(camPitch) * camDist, 1.9 + Math.sin(camPitch) * camDist, z + Math.cos(camYaw) * Math.cos(camPitch) * camDist);
-  camera.lookAt(camTarget);
-  spawnDust(x, z, true); closeDrawers(); showToast('📍 Tiba di ' + label);
+  const tx = (Math.abs(x) < 1 && Math.abs(z) < 7) ? 0 : x;
+  const tz = (Math.abs(x) < 1 && Math.abs(z) < 7) ? 9.2 : z;
+  player.position.set(tx, 0, tz);
+  if (tx === 0 && tz === 9.2) camYaw = 0;
+  camTarget.set(tx, 1.75, tz);
+  if (camMode === 'fpp') {
+    camera.position.set(tx, 1.66, tz);
+  } else {
+    camera.position.set(tx + Math.sin(camYaw) * Math.cos(camPitch) * camDist, 1.85 + Math.sin(camPitch) * camDist, tz + Math.cos(camYaw) * Math.cos(camPitch) * camDist);
+    camera.lookAt(camTarget);
+  }
+  spawnDust(tx, tz, true); closeDrawers(); showToast('📍 Tiba di ' + label);
 }
 function teleportTo(id) { const lm = getLM(id); teleportXY(lm.x, lm.z, `#${lm.num} ${lm.name}`); }
 function setAvatarHead(s) {
@@ -1394,6 +1488,8 @@ function animate() {
     if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+    if (keys['KeyQ']) camYaw += 1.9 * dt;
+    if (keys['KeyE'] && !activeContext) camYaw -= 1.9 * dt;
     if (Math.abs(joyVec.x) > 0.08 || Math.abs(joyVec.y) > 0.08) { ix += joyVec.x; iz += joyVec.y; }
   }
   const ml = Math.hypot(ix, iz), u = player.userData;
@@ -1468,10 +1564,26 @@ function animate() {
   }
 
   if (!STATE.started) {
-    const a = el * 0.16; camera.position.set(Math.sin(a) * 20, 10.5, 4 + Math.cos(a) * 20); camera.lookAt(0, 2.8, -3.5);
+    const a = el * 0.14; camera.position.set(Math.sin(a) * 18, 6.2, 5 + Math.cos(a) * 18); camera.lookAt(0, 2.6, -3.8);
+  } else if (camMode === 'fpp') {
+    const bob = (ml > 0.05 && isGrounded) ? Math.sin(walkCycle) * 0.055 : Math.sin(el * 1.8) * 0.012;
+    const eyePos = new THREE.Vector3(player.position.x, player.position.y + 1.66 + bob, player.position.z);
+    camera.position.lerp(eyePos, Math.min(1, dt * 18));
+    const lookDir = new THREE.Vector3(
+      -Math.sin(camYaw) * Math.cos(camPitch),
+      Math.sin(camPitch),
+      -Math.cos(camYaw) * Math.cos(camPitch)
+    );
+    camera.lookAt(camera.position.clone().add(lookDir));
   } else {
-    camTarget.lerp(new THREE.Vector3(player.position.x, player.position.y + 1.9, player.position.z), Math.min(1, dt * 8.5));
-    camera.position.lerp(new THREE.Vector3(camTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist, camTarget.y + Math.sin(camPitch) * camDist, camTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist), Math.min(1, dt * 8.5));
+    const hOff = camMode === 'tpp' ? 1.78 : 1.95;
+    camTarget.lerp(new THREE.Vector3(player.position.x, player.position.y + hOff, player.position.z), Math.min(1, dt * 10));
+    const desired = new THREE.Vector3(
+      camTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+      camTarget.y + Math.sin(camPitch) * camDist,
+      camTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+    );
+    camera.position.lerp(desired, Math.min(1, dt * 10));
     camera.lookAt(camTarget);
   }
   sunLight.position.set(player.position.x + 42, 62, player.position.z + 36);
