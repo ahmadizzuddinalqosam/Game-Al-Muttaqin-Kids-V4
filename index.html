@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: wss://broker.emqx.io:8884 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Kurir Kebaikan 3D V11 — Kampung RT 05 • Online Mabar &amp; HT Suara Privat</title>
 <meta name="description" content="Jelajah 3D Cel-Shaded bergaya diorama di atas Denah Resmi 32 Gang RT 05/RW 02 Rawa Buaya, Cengkareng, Jakarta Barat. Berpusat di Musholla Al-Muttaqin (#10 Gang Mushola).">
@@ -9,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; object-src 'none'; base-uri 'self';">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js" integrity="sha384-ZFaJg22VvVm4+3ZqY9eRIHGmqdEQb+c7XO+0IKspqdtPGFu6xRiPnK8xeNA//kQJ" crossorigin="anonymous"></script>
@@ -46,7 +46,7 @@
   .intro-badge {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     background: rgba(255, 251, 242, 0.94); color: var(--ink); text-align: center;
-    padding: 8px 14px; border-radius: 999px; font-size: clamp(11px, 2.9vw, 12px); font-weight: 700;
+    padding: 8px 14px; border-radius: 6px; font-size: clamp(11px, 2.9vw, 12px); font-weight: 700;
     box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.85); max-width: 94vw;
   }
   .intro-badge .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--emerald); box-shadow: 0 0 0 3px rgba(27,127,92,0.24); }
@@ -108,7 +108,7 @@
   .pill-loc {
     pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
     background: var(--glass); backdrop-filter: blur(14px);
-    padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow);
+    padding: 8px 14px; border-radius: 6px; box-shadow: var(--shadow);
     border: 1px solid rgba(255,255,255,0.8); font-size: 12.5px; font-weight: 700;
     color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
@@ -162,7 +162,7 @@
   #action-prompt {
     position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(12px);
     pointer-events: auto; background: var(--ink); color: #FFFDF8;
-    padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 700;
     box-shadow: 0 12px 28px rgba(15, 30, 22, 0.36); cursor: pointer;
     display: inline-flex; align-items: center; gap: 8px;
     opacity: 0; visibility: hidden; transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
@@ -175,12 +175,12 @@
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     pointer-events: auto; display: flex; align-items: center; gap: 5px;
     background: var(--glass); backdrop-filter: blur(16px);
-    padding: 6px; border-radius: 999px; box-shadow: var(--shadow);
+    padding: 6px; border-radius: 6px; box-shadow: var(--shadow);
     border: 1px solid rgba(255,255,255,0.84);
   }
   .dock-btn {
     border: none; background: transparent; color: var(--ink);
-    padding: 9px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    padding: 9px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 700;
     cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     font-family: inherit; transition: background 0.16s; white-space: nowrap;
   }
@@ -188,7 +188,7 @@
 
   #toast {
     position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-10px);
-    background: var(--ink); color: #FFFDF8; padding: 9px 18px; border-radius: 999px;
+    background: var(--ink); color: #FFFDF8; padding: 9px 18px; border-radius: 6px;
     font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,0.28);
     opacity: 0; pointer-events: none; transition: all 0.28s; z-index: 60; white-space: nowrap;
   }
@@ -236,7 +236,7 @@
   .w-label {
     position: absolute; transform: translate(-50%, -100%);
     background: rgba(255, 252, 245, 0.94); color: var(--ink);
-    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
     box-shadow: 0 4px 14px rgba(18, 36, 28, 0.16); white-space: nowrap;
     border: 1px solid rgba(255,255,255,0.88); transition: opacity 0.2s;
   }
@@ -276,7 +276,7 @@
   }
   #fpp-reticle.show { opacity: 1; }
   .cam-pill {
-    height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.72);
+    height: 40px; padding: 0 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.72);
     background: var(--glass); backdrop-filter: blur(12px); color: var(--ink);
     font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
     display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
@@ -306,7 +306,7 @@
   /* === V11 ONLINE MABAR & HT VOICE CALL === */
   .online-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 0 12px; height: 38px; border-radius: 999px;
+    padding: 0 12px; height: 38px; border-radius: 6px;
     background: var(--glass); backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,0.85); box-shadow: var(--shadow);
     font-size: 11.5px; font-weight: 800; color: var(--ink); cursor: pointer;
@@ -351,7 +351,7 @@
   .mabar-btn.active { background: #14532D; color: #FFFDF8; box-shadow: 0 0 0 2px #D4A037; }
   .qchat-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .qchat-btn {
-    padding: 6px 9px; border-radius: 999px; border: 1px solid rgba(20,83,45,0.2);
+    padding: 6px 9px; border-radius: 6px; border: 1px solid rgba(20,83,45,0.2);
     background: #FFFDF8; color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer;
   }
   .qchat-btn:active { transform: scale(0.96); background: #E7EFEA; }
@@ -389,7 +389,7 @@
 #npc-dialog .dlg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 #npc-dialog .dlg-name {
   background: #145E43; color: #FFFDF7; font-weight: 800; font-size: 12px;
-  padding: 3px 11px; border-radius: 999px; letter-spacing: 0.2px;
+  padding: 3px 11px; border-radius: 6px; letter-spacing: 0.2px;
 }
 #npc-dialog .dlg-text { font-size: 14px; line-height: 1.5; color: #26332C; margin: 4px 0 10px; }
 #npc-dialog .dlg-btn {
@@ -399,7 +399,7 @@
 #emoji-bar {
   position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) scale(0.92);
   display: flex; gap: 6px; background: rgba(255,253,247,0.96);
-  border: 2px solid #2B231E; border-radius: 999px; padding: 6px 10px;
+  border: 2px solid #2B231E; border-radius: 6px; padding: 6px 10px;
   box-shadow: 0 8px 22px rgba(0,0,0,0.18); z-index: 58;
   opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
 }
@@ -422,7 +422,7 @@
 <div id="intro-screen">
   <div class="intro-badge"><span class="dot"></span>Satelit Nyata RT 05 / RW 02 • 32 Gang Asli Rawa Buaya</div>
   <div class="intro-hero">
-    <h1 class="intro-title">Kurir Kebaikan RT 05</h1>
+    <h1 class="intro-title"><img src="https://ahmadizzuddinalqosam.github.io/al-muttaqin-kids/assets/logo/LOGO_AL_MUTTAQIN_MASTER_RESOLUSI_2000PX_TRANSPARAN.png" alt="Logo Majelis Ta'lim Al Muttaqin" width="28" height="28" style="height:28px;width:auto;vertical-align:middle;border-radius:6px;margin-right:6px;" />Kurir Kebaikan RT 05</h1>
     <p class="intro-sub">Jelajahi 32 gang asli RT 05/RW 02 Rawa Buaya berpusat di Musholla Al-Muttaqin (#10 Gang Mushola). Antar amanah ke Warung Giman, Gang Bakso, Klinik, hingga Dermaga Kali Mookervaart.</p>
     <div class="intro-card">
       <input id="player-name" class="intro-input" type="text" maxlength="16" value="Santri Kurir" placeholder="Nama kamu...">
@@ -463,7 +463,7 @@
       <span class="sep mob-hide">•</span>
       <span class="stat mob-hide" id="stat-deliv">📦 0/8</span>
       <span class="sep mob-hide">•</span>
-      <a href="https://maps.google.com/maps?cid=5125035930864480957" target="_blank" rel="noopener">Maps ↗</a>
+      <a href="https://maps.google.com/maps?cid=5125035930864480957" target="_blank" rel="noopener noreferrer">Maps ↗</a>
     </div>
     <div id="quest-banner" onclick="focusQuestHint()">
       <div class="q-icon">📦</div>
@@ -3531,6 +3531,6 @@ setTimeout(loadEmbeddedMusholla, 60);
 animate();
 </script>
 
-<div id="amq-official-credit-v79" style="position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(15,23,42,0.78);color:#F8F5EB;font-size:11px;padding:3px 10px;border-radius:999px;pointer-events:auto;backdrop-filter:blur(4px);white-space:nowrap;">Majelis Ta'lim Al-Muttaqin · Musholla Al-Muttaqin · <a href="https://instagram.com/majelisalmuttaqin05" target="_blank" rel="noopener" style="color:#FDE68A;text-decoration:none;">@majelisalmuttaqin05</a> · <a href="https://wa.me/6285171108518" target="_blank" rel="noopener" style="color:#FDE68A;text-decoration:none;">WA 0851-7110-8518</a></div>
+<div id="amq-official-credit-v79" style="position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(15,23,42,0.78);color:#F8F5EB;font-size:11px;padding:3px 10px;border-radius:999px;pointer-events:auto;backdrop-filter:blur(4px);white-space:nowrap;">Majelis Ta'lim Al-Muttaqin · Musholla Al-Muttaqin · <a href="https://instagram.com/majelisalmuttaqin05" target="_blank" rel="noopener noreferrer" style="color:#FDE68A;text-decoration:none;">@majelisalmuttaqin05</a> · <a href="https://wa.me/6285171108518" target="_blank" rel="noopener noreferrer" style="color:#FDE68A;text-decoration:none;">WA 0851-7110-8518</a></div>
 </body>
 </html>
