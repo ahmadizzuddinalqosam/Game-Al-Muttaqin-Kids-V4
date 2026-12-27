@@ -38,7 +38,7 @@
     position: fixed; inset: 0; z-index: 100;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     padding: clamp(22px, 5vh, 48px) 20px;
-    background: linear-gradient(180deg, rgba(16, 36, 28, 0.26) 0%, rgba(16, 36, 28, 0.1) 46%, rgba(16, 36, 28, 0.56) 100%);
+    background-color: #134E3A; background: linear-gradient(180deg, rgba(16, 36, 28, 0.26) 0%, rgba(16, 36, 28, 0.1) 46%, rgba(16, 36, 28, 0.56) 100%);
     backdrop-filter: blur(2px);
     transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
   }
@@ -87,7 +87,7 @@
   }
   .char-opt.active { background: var(--emerald); color: #FFF; border-color: var(--emerald); box-shadow: 0 4px 12px rgba(27,127,92,0.28); }
   .btn-play {
-    background: linear-gradient(135deg, #1E8A65, #146346); color: #FFF; border: none;
+    background-color: #134E3A; background: linear-gradient(135deg, #1E8A65, #146346); color: #FFF; border: none;
     border-radius: 16px; padding: 14px 24px; font-family: 'Fredoka', sans-serif;
     font-size: 18px; font-weight: 600; cursor: pointer;
     box-shadow: 0 10px 24px rgba(20, 99, 70, 0.38); transition: transform 0.18s;
@@ -974,9 +974,9 @@ function makeSignTex(line1, line2, bg = '#126E4B', border = '#FFFFFF') {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
   ctx.strokeStyle = border; ctx.lineWidth = 8; ctx.strokeRect(8, 8, 496, 112);
-  ctx.fillStyle = '#FFFDF8'; ctx.font = 'bold 30px Plus Jakarta Sans, sans-serif';
+  ctx.fillStyle = '#FFFDF8'; ctx.font = 'bold 30px Outfit, system-ui, sans-serif';
   ctx.textAlign = 'center'; ctx.fillText(line1, 256, 56, 464);
-  ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 19px Plus Jakarta Sans, sans-serif';
+  ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 19px Outfit, system-ui, sans-serif';
   ctx.fillText(line2, 256, 94, 464);
   const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
 }
